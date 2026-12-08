@@ -1,0 +1,12 @@
+# Superseded reference-site mirror and its acquisition tools.
+/public/
+/.p3r-assets.py
+/qa/capture.mjs
+/qa/interactions.mjs
+/qa/compare.py
+/evidence/*
+!/evidence/trilogy/
+
+node_modules/
+.env
+.env.*

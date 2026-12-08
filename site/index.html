@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>Persona</title>
+  <script>document.documentElement.dataset.scene = location.pathname.slice(1)</script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="stage">
+    <div class="backdrop" aria-hidden="true"><canvas></canvas><i class="ambient"></i><i class="pulse"></i></div>
+    <div class="portrait"></div>
+    <div class="foreground" aria-hidden="true"><i></i></div>
+    <section class="copy" hidden></section>
+    <time class="calendar" hidden>
+      <svg class="lunar-calendar" viewBox="0 0 400 112" aria-hidden="true">
+        <defs>
+          <linearGradient id="tide-band"><stop stop-color="#1d50ff" stop-opacity="0"/><stop offset=".18" stop-color="#1348ed"/><stop offset=".62" stop-color="#00419e"/><stop offset="1" stop-color="#006edf"/></linearGradient>
+          <linearGradient id="tide-edge"><stop stop-color="#00ceff" stop-opacity=".08"/><stop offset=".48" stop-color="#06c3ff"/><stop offset="1" stop-color="#0641cb"/></linearGradient>
+        </defs>
+        <path fill="url(#tide-band)" d="M0 20C47 -1 77 34 139 22S230 1 294 20s71-2 106-12v73c-46 19-88-4-143 1s-100 14-155 4S28 96 0 78Z"/>
+        <text data-field="english" x="9" y="68" fill="#0a227f" opacity=".8" font-size="60" font-weight="1000" textLength="396" lengthAdjust="spacingAndGlyphs"></text>
+        <path fill="url(#tide-edge)" opacity=".74" d="M0 48c64-29 91 17 161-4s94-22 143-6 64 6 96-3v28c-66 20-86-18-154-7S124 82 72 65 24 61 0 65Z"/>
+        <text data-field="date" x="236" y="72" text-anchor="end" class="lunar-date"></text>
+        <path d="M240 30h40l-20 36Z" fill="#061034"/>
+        <text data-field="weekday" x="260" y="48" class="lunar-week"></text>
+        <circle cx="331" cy="54" r="26" fill="#ffe719"/>
+        <path d="M335 29a25 25 0 0 0-1 50 26 26 0 0 1 1-50" fill="#776403"/>
+        <text x="277" y="95" text-anchor="end" class="lunar-period" data-field="period"></text>
+        <text x="288" y="94" class="lunar-clock" data-field="clock"></text>
+      </svg>
+      <svg class="heist-calendar" viewBox="0 0 294 204" aria-hidden="true">
+        <defs>
+          <g id="heist-numbers">
+            <text data-field="month" x="22" y="104" transform="rotate(5 42 84)" textLength="59" lengthAdjust="spacingAndGlyphs"></text>
+            <text data-field="day" x="101" y="99" textLength="84" lengthAdjust="spacingAndGlyphs"></text>
+          </g>
+        </defs>
+        <g transform="rotate(-8 145 100)">
+          <path d="m180 29 68-8 11 60-70 17Z" fill="#fff"/>
+          <path d="M198 70c-6-6-3-16 5-18 1-11 14-14 21-6 9-5 20 1 20 11 6 0 10 5 9 10Z" fill="#101014"/>
+          <g class="heist-digits" stroke-linejoin="bevel">
+            <use href="#heist-numbers" fill="#101014" stroke="white" stroke-width="22"/>
+            <use href="#heist-numbers" fill="white" stroke="#101014" stroke-width="11" paint-order="stroke"/>
+          </g>
+          <path d="m77 113 27-43 6 1-23 46Z" fill="#101014" stroke="#fff" stroke-width="3" stroke-linejoin="bevel"/>
+          <path d="m72 101 35-5 3 5 96-10 7-5 48 2-9 36-18 9-7-4-105 13-5-6-50 3Z" fill="#101014" stroke="white" stroke-width="7"/>
+          <text data-field="english" x="81" y="126" class="heist-week" textLength="159" lengthAdjust="spacingAndGlyphs"></text>
+          <g transform="rotate(-4 44 154)">
+            <path d="m18 145 80-7 5 30-14 8-65 8Z" fill="white"/>
+            <text data-field="period" x="25" y="172" class="heist-period"></text>
+          </g>
+          <path d="m119 146 90-8-4 23-88 8Z" fill="#101014"/>
+          <text data-field="clock" x="163" y="158" class="heist-clock"></text>
+        </g>
+      </svg>
+    </time>
+  </main>
+  <nav aria-label="作品选择"><a href="/p3">P3</a><a href="/p4">P4</a><a href="/p5">P5</a></nav>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

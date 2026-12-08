@@ -1,0 +1,126 @@
+{
+  "url": "http://127.0.0.1:4175/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobile": false,
+    "deviceScaleFactor": 1
+  },
+  "states": [
+    {
+      "path": "/p3",
+      "active": "/p3",
+      "words": [
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "empty": true,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "remaining": [
+        "waterlight"
+      ],
+      "entrance": [
+        "waterlight",
+        "ripple"
+      ]
+    },
+    {
+      "path": "/p4",
+      "active": "/p4",
+      "words": [
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "empty": true,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "remaining": [],
+      "entrance": [
+        "offset-bars",
+        "offset-bars",
+        "tune",
+        "scan",
+        "signal"
+      ]
+    },
+    {
+      "path": "/p5",
+      "active": "/p5",
+      "words": [
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "empty": true,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "remaining": [],
+      "entrance": [
+        "cut",
+        "strike",
+        "slash"
+      ]
+    }
+  ],
+  "exceptions": [],
+  "resources": [],
+  "events": [
+    [
+      "Page.domContentEventFired",
+      1796728684556
+    ],
+    [
+      "Page.loadEventFired",
+      1796728684793
+    ],
+    [
+      "Page.domContentEventFired",
+      1796728701506
+    ],
+    [
+      "Page.loadEventFired",
+      1796728701507
+    ],
+    [
+      "Page.domContentEventFired",
+      1796728701652
+    ],
+    [
+      "Page.loadEventFired",
+      1796728701652
+    ],
+    [
+      "Page.domContentEventFired",
+      1796728701676
+    ],
+    [
+      "Page.loadEventFired",
+      1796728701676
+    ]
+  ],
+  "dive": {
+    "file": "desktop-dive.mp4",
+    "time": 1.6007,
+    "duration": 6
+  },
+  "waterStart": {
+    "file": "desktop-water.mp4",
+    "time": 0.2107,
+    "duration": 6.666667
+  },
+  "waterRestart": {
+    "file": "desktop-water.mp4",
+    "time": 0.0119,
+    "duration": 6.666667
+  },
+  "divePassed": true,
+  "historyPassed": true,
+  "reducedMotionPassed": true,
+  "calendarRollover": [
+    "2026年12月31日 星期四 深夜 23:59",
+    "2027年1月1日 星期五 深夜 00:00"
+  ]
+}
