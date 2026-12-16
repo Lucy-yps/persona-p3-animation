@@ -1,0 +1,52 @@
+[data-scene=p5] .copy:has(.clippings) {
+  /* Center the seven rows in the space above the raised hand. */
+  left:50%; top:calc(50% - .4 * var(--card-width) - var(--safe-bottom) / 2);
+  width:max-content; max-height:none; overflow:visible;
+  transform:translate(-50%,-50%) rotate(-1.5deg);
+  font-size:min(4vw,5.55svh,calc((94svh - var(--hand-room)) / 12.8));
+}
+.copy .clippings {
+  margin:0; display:flex; flex-direction:column; white-space:normal;
+  color:white; font:900 1em/1 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  -webkit-text-stroke:.012em currentColor;
+}
+.cut-line {
+  display:flex; align-items:center; justify-content:center; height:1.72em;
+}
+.cut-line:nth-child(3n+1) { transform:translateX(-.18em) rotate(1.2deg) }
+.cut-line:nth-child(3n+2) { transform:rotate(-.8deg) }
+.cut-line:nth-child(3n) { transform:translateX(.18em) rotate(.9deg) }
+.cut-line > span {
+  position:relative; display:grid; place-items:center; width:clamp(1.44em,4.85vw,1.6em); height:1.32em;
+  background:#0c0c0e; box-shadow:0 0 0 .045em #fff; margin-right:-.025em;
+}
+.cut-line > span:nth-child(3n+2) { scale:1.07; z-index:1 }
+.cut-line > span:nth-child(4n) { scale:.96; translate:0 -.045em }
+.cut-line > span:nth-child(5n) { translate:0 .04em }
+.cut-line > .initial {
+  font-size:1.2em; width:1.38em; height:1.38em; z-index:2;
+  background:#e6171b; border:.1em solid #0c0c0e;
+}
+.cut-line > .accent { color:#fa2726 }
+.cut-line > .mark { width:.88em; padding:0 0 .28em .18em }
+.cut-line > span::selection { background:#fff0bf; color:#141216 }
+.enter .cut-line { animation:paste .24s .55s cubic-bezier(.18,.78,.32,1.18) backwards }
+.enter .cut-line:nth-child(even) { animation-delay:.63s }
+@keyframes paste {
+  from { opacity:0; translate:-1em .32em; scale:1.13 }
+}
+@media (aspect-ratio > 9/8) {
+  [data-scene=p5] .calendar { max-width:clamp(12vw,43vw - 45svh,25svh) }
+}
+@media (max-aspect-ratio:9/8) {
+  [data-scene=p5] .calendar { max-width:23svh }
+  [data-scene=p5] .copy:has(.clippings) {
+    top:calc(50% - var(--safe-bottom) / 2);
+    font-size:min(5.95vw,4.25svh);
+  }
+  .cut-line { height:min(2.36em,8.6svh) }
+  .cut-line > span { width:1.28em; height:1.45em }
+}
+@media (aspect-ratio > 9/8) and (max-height:540px) {
+  [data-scene=p5] .copy:has(.clippings) { top:calc(50% - var(--hand-room) / 2) }
+}

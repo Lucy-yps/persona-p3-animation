@@ -10,7 +10,7 @@ const [size = 'desktop', url = 'http://127.0.0.1:4175/'] = process.argv.slice(2)
 const mobile = size === 'mobile';
 const width = mobile ? 390 : 1440;
 const height = mobile ? 844 : 900;
-const out = path.resolve('evidence', 'trilogy', size);
+const out = path.resolve(process.env.QA_OUTPUT || 'evidence/trilogy', size);
 const profile = await mkdtemp(path.join(os.tmpdir(), 'p3r-browser-'));
 const edge = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 await mkdir(out, { recursive: true });
@@ -67,10 +67,51 @@ try {
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   if (mobile) await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
   const check = (ok,msg) => {if (!ok) throw Error(msg)};
+  const loaderShown = "document.documentElement.classList.contains('is-loading')";
+  async function captureLoader(scene) {
+    check(await evaluate(loaderShown + " && getComputedStyle(document.querySelector('.scene-loader')).visibility === 'visible'"), 'Missing loader for '+scene);
+    if (scene === 'p3') {
+      const label = await evaluate("document.querySelector('.loader-tide .loader-status').textContent");
+      const fontSize = await evaluate("parseFloat(getComputedStyle(document.querySelector('.loader-tide strong')).fontSize)");
+      check(label === 'LOADING' && fontSize >= (mobile ? 106 : 200), 'P3 loading typography');
+    }
+    if (scene === 'p5') {
+      const walkersMoved = await evaluate(`new Promise(resolve => {
+        const walkers = [...document.querySelectorAll('.crossing-walker')];
+        const positions = () => walkers.map(walker => parseFloat(getComputedStyle(walker).translate));
+        const nearest = document.querySelector('.crowd-near .commuter-sway');
+        const pose = () => getComputedStyle(nearest).transform;
+        const start = positions();
+        const firstPose = pose();
+        setTimeout(() => {
+          const end = positions();
+          const fullHeight = nearest.getBoundingClientRect().height >= innerHeight;
+          resolve(fullHeight && pose() !== firstPose && end.some((x, i) => x > start[i]) && end.some((x, i) => x < start[i]));
+        }, 120);
+      })`);
+      check(walkersMoved, 'P5 foreground crop, crowd travel or walking motion');
+      report.crowdMotionPassed = true;
+    }
+    const shot = await cdp('Page.captureScreenshot', {format:'png', fromSurface:true});
+    await writeFile(path.join(out, scene+'-loading.png'),Buffer.from(shot.data,'base64'));
+  }
   await cdp('Page.navigate',{url});
   check(await until("location.pathname==='/p3' && document.querySelector('nav a[aria-current]')"),'Root redirect');
+  await captureLoader('p3');
   async function inspect(scene) {
-    check(await until("document.documentElement.dataset.scene === '" + scene + "' && document.querySelector('.portrait img')?.naturalWidth>0"),'Portrait and route');
+    check(await until('!('+loaderShown+") && document.querySelector('main').classList.contains('enter')"), 'Scene did not leave the loader');
+    if (scene === 'p3') {
+      const time = await evaluate("document.querySelector('.portrait video.visible')?.currentTime");
+      check(time >= 1.04, 'Loader cleared before the white frames ended');
+      report.diveReveal = time;
+    }
+    const route = `document.documentElement.dataset.scene === '${scene}'`;
+    const noPortrait = "document.querySelector('.portrait:empty')?.getClientRects().length === 0";
+    if (scene === 'p5') {
+      check(await evaluate(`${route} && ${noPortrait}`), 'P5 kept foreground media after playing the card');
+    } else {
+      check(await until(route + " && document.querySelector('.portrait img')?.naturalWidth>0"),'Portrait and route');
+    }
     const before=await evaluate("document.querySelector('main').getAnimations({subtree:true}).map(a=>a.animationName)");
     check(before.includes({p3:'ripple',p4:'scan',p5:'slash'}[scene]), 'Missing entrance for '+scene);
     await sleep(1800);
@@ -93,8 +134,38 @@ try {
       report.waterRestart = await sampleVideo();
       report.divePassed = true;
     }
-    const state=await evaluate(`({path:location.pathname,active:document.querySelector('[aria-current=page]').pathname,words:document.querySelector("nav").innerText.trim().split(/\\s+/),empty:document.querySelector('.copy').childElementCount===0,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,remaining:document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.animationName)})`);
-    check(state.path === '/'+scene && state.active === state.path && state.empty && state.words.join(' ')==='P3 P4 P5' && state.width===state.scrollWidth,'Navigation, text or overflow');
+    const state=await evaluate(`({path:location.pathname,active:document.querySelector('nav a[aria-current=page]').pathname,words:Array.from(document.querySelectorAll('nav.hand > a'),a=>a.textContent.trim()),empty:document.querySelector('.copy').childElementCount===0,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,remaining:document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.animationName)})`);
+    check(state.path === '/'+scene && state.active === state.path && state.empty === (scene !== 'p5') && state.words.join(' ')==='P3 P4 P5' && state.width===state.scrollWidth,'Navigation, text or overflow');
+    if (scene === 'p5') {
+      check(await evaluate(noPortrait), 'P5 foreground media reappeared after entrance');
+      state.clippings = await evaluate(`(async () => {
+        const {scenes} = await import('/scenes.js');
+        const message = document.querySelector('.clippings');
+        const street = document.querySelector('.street');
+        // The rotated letters and lifted cards can extend beyond their parents.
+        const boxes = selector => Array.from(document.querySelectorAll(selector), el => el.getBoundingClientRect());
+        const pieces = boxes('.clippings .cut-line > span');
+        const controls = boxes('time.calendar, nav.hand > a');
+        const left = Math.min(...pieces.map(r => r.left)), right = Math.max(...pieces.map(r => r.right));
+        const top = Math.min(...pieces.map(r => r.top)), bottom = Math.max(...pieces.map(r => r.bottom));
+        return {
+          street: street?.naturalWidth > 0 && street.clientWidth === innerWidth &&
+            street.clientHeight === innerHeight && getComputedStyle(street).objectFit === 'cover',
+          text: message?.textContent === scenes.p5.body && message.querySelectorAll('.cut-line').length === 7 &&
+            getComputedStyle(message.querySelector('.initial')).backgroundColor === 'rgb(230, 23, 27)',
+          visible: pieces.length > 0 && pieces.every(r => r.width && r.height) &&
+            left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight,
+          overlap: pieces.some(r => controls.some(c =>
+            r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top)),
+          width:right-left, height:bottom-top, dx:(left+right-innerWidth)/2, dy:(top+bottom-innerHeight)/2
+        };
+      })()`);
+      const {street,text,visible,overlap,dx,dy} = state.clippings;
+      check(street && text && visible, 'Missing P5 background or missing/clipped lettering');
+      check(state.clippings.width > width * .5 && state.clippings.height > height * .4, 'P5 lettering is too small');
+      check(Math.abs(dx) < width * .05 && Math.abs(dy) < height * .1, 'P5 lettering is off center');
+      check(!overlap, 'P5 lettering overlaps calendar or cards');
+    }
     const calendar = await evaluate(`(() => {
       const el = document.querySelector('time.calendar');
       const r = el.getBoundingClientRect(), n = document.querySelector('nav').getBoundingClientRect();
@@ -108,8 +179,27 @@ try {
     await writeFile(path.join(out,scene+'.png'),Buffer.from(shot.data,'base64'));
     report.states.push({...state,entrance:before});
   }
+  const card = scene => `document.querySelector('nav.hand > a[href="/${scene}"]')`;
+  // History and reduced motion use a native view transition or an opacity fallback.
+  const fading = `(!!document.activeViewTransition ||
+    (CSS.supports('selector(:active-view-transition)') && document.documentElement.matches(':active-view-transition')) ||
+    document.querySelector('main').getAnimations().some(a => a.effect.getKeyframes().some(f => 'opacity' in f)))`;
+  async function settled(scene) {
+    check(await until(`location.pathname === '/${scene}' && document.documentElement.dataset.scene === '${scene}' &&
+      ${card(scene)}?.getAttribute('aria-current') === 'page' && document.querySelectorAll('nav [aria-current]').length === 1 &&
+      !document.querySelector('.card-transition:not([hidden]),.played-card') && !${fading} && !${loaderShown}`, 4), 'Hand out of sync on ' + scene);
+  }
+  async function hitPoint(scene) {
+    const point = await evaluate(`(() => {
+      const link = ${card(scene)}, r = link.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = (r.top + Math.min(r.bottom, innerHeight)) / 2;
+      return document.elementFromPoint(x, y)?.closest('a') === link && {x,y};
+    })()`);
+    check(point, 'Covered card ' + scene);
+    return point;
+  }
   async function choose(scene) {
-    const point=await evaluate(`(()=>{const r=document.querySelector('a[href="/${scene}"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+    const point = await hitPoint(scene);
     if (mobile) {
       await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
       await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -117,20 +207,99 @@ try {
       for(const type of ['mousePressed','mouseReleased']) await cdp('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
     }
   }
+  // Sample inside the page so CDP latency cannot skip the first frame of a throw.
+  report.cards = [];
+  async function play(scene, mode = 'normal') {
+    await evaluate(`window.addEventListener('click', () => {
+      const link = ${card(scene)};
+      const box = el => {
+        const r = el.getBoundingClientRect();
+        return { x:r.left+r.width/2, y:r.top+r.height/2, width:r.width };
+      };
+      const start = performance.now();
+      const trace = window.cardTrace = { from:location.pathname, source:box(link), history:history.length };
+      const sample = () => {
+        const overlay = document.querySelector('.card-transition:not([hidden])') || ${fading};
+        const flight = document.querySelector('.played-card');
+        if (flight) {
+          const r = box(flight);
+          trace.origin ??= r;
+          if (Math.abs(r.x-innerWidth/2) < innerWidth*.2 && Math.abs(r.y-innerHeight/2) < innerHeight*.2 &&
+              r.width > trace.source.width * 1.2) trace.centered = true;
+        }
+        if (overlay) trace.overlay = true;
+        if (${loaderShown}) trace.loader = true;
+        if (box(link).y < trace.source.y - 1) trace.lifted = true;
+        if (location.pathname !== trace.from) trace.covered ??= !!overlay;
+        if (trace.overlay && !overlay) trace.ms ??= Math.round(performance.now() - start);
+      };
+      const changes = new MutationObserver(sample);
+      changes.observe(document.body, { childList:true, subtree:true });
+      function frame() {
+        sample();
+        const limit = ${mode === 'bounce' ? 450 : 3000};
+        if (!trace.ms && performance.now() - start < limit) requestAnimationFrame(frame);
+        else { changes.disconnect(); trace.done = true; }
+      }
+      requestAnimationFrame(frame);
+    }, { capture:true, once:true }); window.cardTrace = null`);
+    if (mode === 'reduced') {
+      await evaluate(`${card(scene)}.focus()`);
+      for (const type of ['keyDown','keyUp']) await cdp('Input.dispatchKeyEvent',
+        { type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13, text:type === 'keyDown' ? '\r' : '' });
+    } else await choose(scene);
+    check(await until('window.cardTrace?.done', 4), 'Card did not play ' + scene);
+    const trace = await evaluate('window.cardTrace');
+    report.cards.push({scene,mode,...trace});
+    await settled(scene);
+    check(!trace.loader, 'Loader interrupted ' + scene);
+    if (mode === 'bounce') {
+      check(trace.lifted && !trace.overlay && await evaluate('history.length') === trace.history, 'Active card did not bounce in place');
+    } else if (mode === 'reduced') {
+      check(!trace.origin && trace.overlay, 'Reduced motion must fade without flying');
+    } else {
+      check(trace.covered && trace.centered && trace.ms, 'Missing centered card or route cover ' + scene);
+      check(Math.hypot(trace.origin.x-trace.source.x, trace.origin.y-trace.source.y) < 4, 'Card origin mismatch ' + scene);
+    }
+  }
   await inspect('p3');
-  for (const scene of ['p4','p5']) { await choose(scene); await inspect(scene); }
+  await play('p3','bounce');
+  if (!mobile) {
+    const point = await hitPoint('p4');
+    const top = await evaluate(`${card('p4')}.getBoundingClientRect().top`);
+    await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
+    check(await until(`${card('p4')}.getBoundingClientRect().top < ${top-1}`, 2), 'Card did not lift on hover');
+  }
+  for (const scene of ['p4','p5']) {
+    await play(scene);
+    await inspect(scene);
+  }
   for (const [action,target] of [['back','p4'],['back','p3'],['forward','p4'],['forward','p5']]) {
     await evaluate('history.'+action+'()');
-    check(await until("document.querySelector('a[aria-current]').pathname==='/" +target+ "'"),'History '+action);
+    await settled(target);
   }
   report.historyPassed=true;
+  await play('p3');
+  await choose('p4');
+  await choose('p5');
+  await settled('p5');
+  report.rapidInputPassed = true;
+  // Only full navigations use the standalone loading scenes.
+  await cdp('Page.navigate',{url:new URL('p5',url).href});
+  check(await until(loaderShown + " && document.querySelector('.crowd-near .commuter-sway')", 3), 'Missing direct P5 loader');
+  await captureLoader('p5');
+  await settled('p5');
+  check(await evaluate("document.querySelector('.portrait:empty')?.hidden && document.querySelector('.street').naturalWidth > 0"), 'Direct P5 artwork');
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for (const scene of ['p3','p4','p5']) {
     await cdp('Page.navigate',{url:new URL(scene,url).href});
     check(await until("document.querySelector('a[aria-current]')?.pathname==='/" +scene+ "'"),'Direct URL');
     check(await evaluate("document.querySelector('main').getAnimations({subtree:true}).length===0"),'Reduced motion');
     if (scene === 'p3') check(await until("!document.querySelector('.portrait video') && document.querySelector('.portrait img')?.currentSrc.endsWith('-still.webp') && document.querySelector('.portrait img').naturalWidth>0"),'Reduced motion dive still');
+    if (scene === 'p5') check(await evaluate("document.querySelector('.crossing-crowd').getAnimations({subtree:true}).length===0"), 'P5 crowd must respect reduced motion');
+    check(await until('!('+loaderShown+')'), 'Reduced motion loader did not clear');
   }
+  await play('p3','reduced');
   report.reducedMotionPassed=true;
   // Place the local clock just before midnight to exercise the scheduled update.
   const rollover = await evaluate(`(async () => {

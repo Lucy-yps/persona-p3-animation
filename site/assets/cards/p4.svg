@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420">
+  <defs>
+    <pattern id="scan" width="6" height="7" patternUnits="userSpaceOnUse">
+      <path fill="#8b3708" opacity=".29" d="M0 0h6v2H0z"/>
+    </pattern>
+    <pattern id="ticks" width="23" height="26" patternUnits="userSpaceOnUse">
+      <path fill="#191822" d="M0 0h12v26H0z"/>
+    </pattern>
+    <linearGradient id="test">
+      <stop stop-color="#ffec6a"/><stop offset=".17" stop-color="#ffec6a"/>
+      <stop offset=".17" stop-color="#fc0"/><stop offset=".36" stop-color="#fc0"/>
+      <stop offset=".36" stop-color="#ffda08"/><stop offset=".57" stop-color="#ffda08"/>
+      <stop offset=".57" stop-color="#ffa01c"/><stop offset=".76" stop-color="#ffa01c"/>
+      <stop offset=".76" stop-color="#f55d27"/><stop offset=".9" stop-color="#f55d27"/>
+      <stop offset=".9" stop-color="#478e96"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="23" y="76" width="254" height="213" rx="42"/></clipPath>
+  </defs>
+  <path fill="#ffd512" d="M0 0h300v420H0z"/>
+  <path fill="#ff9c0a" d="m-60 161 210 200L371 99v91L151 415-60 227z"/>
+  <path fill="none" stroke="#26212a" stroke-width="9" stroke-linecap="round" d="m89 21 54 46 66-50"/>
+  <path fill="#26212a" d="M114 66q29-44 67 0z"/>
+  <rect x="7" y="61" width="286" height="245" rx="54" fill="#23202b"/>
+  <rect x="19" y="72" width="262" height="221" rx="46" fill="#fffbe3"/>
+  <g clip-path="url(#screen)">
+    <path fill="url(#test)" d="M23 76h254v213H23z"/>
+    <path fill="#ffe327" d="M20 126h260v110H20z"/>
+    <path fill="#fff696" d="M20 111h260v6H20zM23 149h252v12H23zm0 69h252v4H23z"/>
+    <path fill="url(#scan)" d="M23 76h254v213H23z"/>
+    <path fill="#fff6ca" d="M25 249h252v30H25z"/>
+    <path fill="url(#ticks)" d="M25 249h252v30H25z"/>
+    <path fill="#201f29" d="M25 237h252v12H25zm0 41h252v11H25z"/>
+  </g>
+  <g fill="#22222a">
+    <circle cx="59" cy="334" r="11"/><circle cx="94" cy="334" r="11"/>
+    <path d="M145 325h108v6H145zm0 12h108v6H145zM0 382h300v18H0z"/>
+  </g>
+  <path fill="url(#test)" d="M0 365h300v12H0z"/>
+</svg>

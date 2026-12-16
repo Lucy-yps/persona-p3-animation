@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420">
+  <defs>
+    <linearGradient id="water" x2=".18" y2="1">
+      <stop stop-color="#027bfd"/><stop offset=".34" stop-color="#0739d2"/>
+      <stop offset=".7" stop-color="#000e75"/><stop offset="1" stop-color="#001134"/>
+    </linearGradient>
+    <linearGradient id="glint">
+      <stop stop-color="#457cff"/><stop offset=".39" stop-color="#7effff"/>
+      <stop offset=".77" stop-color="#00affc"/><stop offset="1" stop-color="#336aff"/>
+    </linearGradient>
+    <path id="star" d="M0-17 3-3 13 0 3 3 0 17-3 3-13 0-3-3Z"/>
+  </defs>
+  <path fill="url(#water)" d="M0 0h300v420H0z"/>
+  <path fill="#061ca1" d="M0 0h300v26l-85 11 24 6-105 1-40 14L0 44z"/>
+  <path fill="#00c9fb" d="M0 0h222l-45 8 105 6-89 9-22 10-64-3-41 11L0 38zM83 55l74-8-23 8 13 6-91 2zM197 56l103-17v11l-66 13zM0 84l59-10-13 9-46 7z"/>
+  <path fill="#94ffff" d="m28 0 74 7-37 7 49 3-68 7L0 17V0Zm101 13 40 2-22 5-34-2zm74 21 66-9-32 11-60 3zM18 49l54 1-42 6z"/>
+  <path fill="#45ebff" opacity=".19" d="m0 34 140-13L0 191zm122 4 61-5L0 255zm168-13h10v12L57 263z"/>
+  <circle cx="149" cy="77" r="29" fill="#c1ffff"/>
+  <circle cx="160" cy="68" r="27" fill="#054ee4"/>
+  <g stroke="url(#glint)" fill="none" transform="rotate(-10 145 304)">
+    <ellipse cx="145" cy="304" rx="39" ry="7" stroke-width="5"/>
+    <ellipse cx="145" cy="304" rx="88" ry="17" stroke-width="3"/>
+    <ellipse cx="145" cy="304" rx="118" ry="27" stroke-width="5" stroke-dasharray="190 42 38 65"/>
+    <ellipse cx="145" cy="304" rx="146" ry="40" stroke-width="2"/>
+    <ellipse cx="145" cy="304" rx="192" ry="57" stroke-width="7" stroke-dasharray="163 49 70 20"/>
+    <ellipse cx="145" cy="304" rx="228" ry="83" stroke-width="4"/>
+    <ellipse cx="145" cy="304" rx="247" ry="93" stroke-width="1.5"/>
+  </g>
+  <g fill="#abffff">
+    <use href="#star" x="58" y="114"/><use href="#star" x="220" y="266"/>
+    <use href="#star" transform="translate(258 84) scale(.65)"/>
+    <path d="M138 280q-1-5 7-19 10 14 8 19a7.5 7.5 0 0 1-15 0Z"/>
+    <circle cx="39" cy="261" r="4"/><circle cx="251" cy="111" r="4"/><circle cx="71" cy="247" r="3"/>
+  </g>
+  <g stroke="#70fafa" stroke-width="2.5" fill="none">
+    <circle cx="244" cy="129" r="6"/><circle cx="52" cy="271" r="7"/><circle cx="264" cy="242" r="4"/>
+  </g>
+</svg>

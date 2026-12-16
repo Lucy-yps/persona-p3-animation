@@ -1,0 +1,103 @@
+:root {
+  --card-width:clamp(90px,min(9.4vw,14svh),166px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --hand-room:calc(1.4 * var(--card-width) + var(--safe-bottom));
+}
+.hand {
+  position:fixed; left:50%; bottom:calc(var(--safe-bottom) - .34em);
+  transform:translateX(-50%); display:flex; isolation:isolate;
+  z-index:4; font-size:var(--card-width); pointer-events:none;
+}
+.card {
+  position:relative; display:block; width:1em; height:1.4em;
+  font-size:var(--card-width); color:#fff; text-decoration:none;
+  background:var(--stock) var(--art) center / 100% 100% no-repeat;
+  border:.032em solid #fffcf0; border-radius:.074em;
+  box-shadow:0 0 0 .017em #100f20,0 .036em 0 .014em #100f20,0 .065em .14em #07031273;
+}
+.card[data-page=p3] {
+  --stock:#0228b3; --art:url("p3.svg"); --angle:-12deg; --glow:#58faff;
+}
+.card[data-page=p4] {
+  --stock:#ffda12; --art:url("p4.svg"); --angle:0deg; --glow:#ffed70;
+}
+.card[data-page=p5] {
+  --stock:#ee142d; --art:url("p5.svg"); --angle:12deg; --glow:#ff4556;
+}
+.card span {
+  position:absolute; inset:0 0 13%; display:grid; place-items:center;
+  font:900 .51em/1 "Archivo Black","Arial Black",sans-serif;
+  letter-spacing:-.095em; padding-right:.09em; transform:skewX(-12deg);
+  -webkit-text-stroke:.04em #001459; paint-order:stroke fill;
+  text-shadow:0 .055em #00dffe,.025em .1em #00105f;
+  pointer-events:none;
+}
+.card[data-page=p4] span {
+  color:#17141f; text-shadow:.035em .045em #fff9b1;
+  -webkit-text-stroke:0; transform:skewX(-7deg); font-size:.46em;
+}
+.card[data-page=p5] span {
+  transform:rotate(-10deg) skewX(-12deg); -webkit-text-stroke:.14em #070710;
+  text-shadow:.045em .09em #070710;
+}
+.hand a {
+  --lift:0em;
+  transform:translateY(calc(var(--rest,0em) - var(--lift))) rotate(var(--angle));
+  transition:transform .18s cubic-bezier(.2,.84,.32,1.18),box-shadow .18s;
+  touch-action:manipulation; pointer-events:auto; -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.hand a + a { margin-left:-.12em }
+.hand a:nth-child(2) { --rest:-.09em; z-index:1 }
+.hand [aria-current] {
+  --lift:.17em; z-index:2;
+  box-shadow:0 0 0 .017em var(--glow),0 0 .12em .015em var(--glow),0 .04em .16em #040619a8;
+}
+.hand a:focus-visible { outline:.025em solid #fff; outline-offset:.047em }
+.hand:not(.playing) a:focus-visible { --lift:.34em; z-index:3 }
+@media (hover:hover) and (pointer:fine) {
+  .hand:not(.playing) a:hover { --lift:.34em; z-index:3 }
+  /* Keep the exposed lower edge clickable while the card lifts. */
+  .hand:not(.playing) a:hover::after { content:""; position:absolute; inset:100% 0 auto; height:.4em }
+}
+.hand.playing a { --lift:-.15em; transition-duration:.14s }
+.hand .drawn { opacity:0 }
+@media(max-width:720px) {
+  :root { --card-width:clamp(68px,min(22vw,10.2svh),103px) }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  :root { --card-width:clamp(64px,15svh,78px) }
+}
+
+.card-transition {
+  position:fixed; inset:0; z-index:8; overflow:hidden;
+  pointer-events:none; isolation:isolate;
+}
+.played-card {
+  position:absolute; left:50%; top:50%; translate:-50% -50%;
+  will-change:transform;
+}
+.imprint { position:absolute; inset:0 }
+.imprint[data-page=p3] {
+  inset:auto; left:50%; top:50%; translate:-50% -50%;
+  width:72vmax; aspect-ratio:1; border-radius:50%; will-change:transform,opacity;
+  background:
+    repeating-radial-gradient(circle,#04dffe00 0 2.5vmin,#2cdaff9c 2.6vmin 2.8vmin,#1a6ffb00 3vmin 4.5vmin),
+    radial-gradient(circle,#061791 0%,#0250eb 33%,#26edff 65%,#00a0ec);
+}
+.imprint[data-page=p4] {
+  background:
+    repeating-linear-gradient(#7b340028 0 1px,transparent 1px 4px),
+    linear-gradient(90deg,#ffe540 19%,#ffcf07 19% 38%,#ffdd03 38% 63%,#ffac11 63% 82%,#ff811b 82%);
+  border-block:1.3svh solid #fff8a2;
+  box-shadow:0 0 3svh #fff4af,inset 0 0 6svh #fff26b;
+}
+.imprint[data-page=p5] {
+  background:
+    linear-gradient(126deg,#090812 15%,transparent 15% 47%,#090812 47% 53%,#fa052a 53% 84%,#090812 84%),
+    radial-gradient(#070710 29%,transparent 31%) 0 0 / 1.45vmin 1.45vmin,#fa052a;
+}
+/* Browser history and reduced motion use a still crossfade. */
+::view-transition { pointer-events:none }
+::view-transition-group(root) { animation-duration:.16s }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.16s }

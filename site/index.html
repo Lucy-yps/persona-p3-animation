@@ -5,15 +5,65 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="icon" href="data:,">
   <title>Persona</title>
-  <script>document.documentElement.dataset.scene = location.pathname.slice(1)</script>
-  <link rel="stylesheet" href="/style.css">
+  <script>
+    const initialScene = location.pathname.slice(1);
+    document.documentElement.dataset.scene = initialScene;
+    document.documentElement.classList.toggle('is-loading', initialScene === 'p3' || initialScene === 'p5');
+  </script>
+  <style>html { background:#071b42 } html[data-scene=p5] { background:#080809 }</style>
+  <link rel="stylesheet" href="/style.css?v=p5-center">
+  <link rel="stylesheet" href="/assets/p3/interests.css">
+  <link rel="stylesheet" href="/assets/cards/hand.css">
+  <link rel="stylesheet" href="/assets/p5/clippings.css?v=p5-center">
 </head>
 <body>
   <main id="stage">
-    <div class="backdrop" aria-hidden="true"><canvas></canvas><i class="ambient"></i><i class="pulse"></i></div>
+    <div class="backdrop" aria-hidden="true">
+      <canvas></canvas>
+      <img class="street" src="/assets/p5/street.png" loading="lazy" alt="">
+      <i class="ambient"></i><i class="pulse"></i>
+    </div>
     <div class="portrait"></div>
     <div class="foreground" aria-hidden="true"><i></i></div>
     <section class="copy" hidden></section>
+    <div class="interests" hidden>
+      <div class="depth" aria-hidden="true">
+        <svg class="category-arc" viewBox="0 0 1500 1000" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <path id="category-baseline" d="M-8 497C258 932 817 1164 1530 1082"/>
+            <clipPath id="ocean-curve" clipPathUnits="objectBoundingBox">
+              <path d="M.205 0H1V.807C.79 .9 .58 .848 .434 .684 .289 .521 .214 .26 .205 0Z"/>
+            </clipPath>
+            <filter id="surface-ink" color-interpolation-filters="sRGB">
+              <feColorMatrix values=".72 0 0 0 -.04
+                                      1.22 .36 0 0 -.15
+                                      .82 .56 0 0 .22
+                                      0 7 0 0 -4.8"/>
+            </filter>
+          </defs>
+          <text><textPath href="#category-baseline" textLength="1500" lengthAdjust="spacingAndGlyphs"></textPath></text>
+          <path fill="#00014c" d="M164 0H1500V794C1188 924 894 880 662 731 373 545 203 244 164 0Z"/>
+        </svg>
+        <div class="ocean"></div>
+        <div class="echo"></div>
+      </div>
+      <div class="drift" aria-hidden="true" hidden>
+        <img class="drifter" alt="">
+        <img class="nine" alt="">
+      </div>
+      <div class="choices" role="group" aria-label="兴趣分类"></div>
+      <div class="command">
+        <span class="command-description" role="status"></span>
+        <span class="command-label" lang="en" aria-hidden="true">Command</span>
+      </div>
+      <section class="collection" id="collection" aria-labelledby="collection-title" hidden>
+        <header>
+          <h2 id="collection-title"></h2>
+          <button class="dismiss" type="button" aria-label="关闭" lang="en">BACK</button>
+        </header>
+        <div class="items" tabindex="0" role="group" aria-labelledby="collection-title"></div>
+      </section>
+    </div>
     <time class="calendar" hidden>
       <svg class="lunar-calendar" viewBox="0 0 400 112" aria-hidden="true">
         <defs>
@@ -58,7 +108,79 @@
       </svg>
     </time>
   </main>
-  <nav aria-label="作品选择"><a href="/p3">P3</a><a href="/p4">P4</a><a href="/p5">P5</a></nav>
-  <script type="module" src="/app.js"></script>
+  <nav class="hand" aria-label="作品选择">
+    <a class="card" href="/p3" data-page="p3"><span>P3</span></a>
+    <a class="card" href="/p4" data-page="p4"><span>P4</span></a>
+    <a class="card" href="/p5" data-page="p5"><span>P5</span></a>
+  </nav>
+  <div class="scene-loader" role="status">
+    <div class="loader-label loader-tide">
+      <strong aria-hidden="true">P3</strong>
+      <span class="loader-status" lang="en">LOADING</span>
+    </div>
+    <div class="loader-crossing">
+      <svg class="crossing-crowd" viewBox="0 0 1000 556" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <g class="crowd-far">
+          <g class="crossing-walker" style="--rest:80px;--pace:13.80s;--phase:-10.434s;--direction:reverse;--step:0.72s;--beat:-0.10s">
+            <g transform="translate(0 157) scale(-0.78 0.78) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#cap"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:203px;--pace:14.06s;--phase:-4.484s;--direction:normal;--step:0.81s;--beat:-0.29s">
+            <g transform="translate(0 176) scale(0.76 0.76) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#cup"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:329px;--pace:14.32s;--phase:-8.653s;--direction:reverse;--step:0.90s;--beat:-0.48s">
+            <g transform="translate(0 126) scale(0.82 0.82) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bob"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:465px;--pace:13.80s;--phase:-6.605s;--direction:normal;--step:0.72s;--beat:-0.67s">
+            <g transform="translate(0 170) scale(0.75 0.75) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bag"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:582px;--pace:14.06s;--phase:-6.327s;--direction:reverse;--step:0.81s;--beat:-0.86s">
+            <g transform="translate(0 162) scale(-0.83 0.83) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#knit"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:722px;--pace:14.32s;--phase:-9.098s;--direction:normal;--step:0.90s;--beat:-1.05s">
+            <g transform="translate(0 173) scale(0.72 0.72) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#cap"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:872px;--pace:13.80s;--phase:-10.030s;--direction:normal;--step:0.72s;--beat:-1.24s">
+            <g transform="translate(0 140) scale(-0.80 0.8) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bob"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:996px;--pace:14.06s;--phase:-2.778s;--direction:reverse;--step:0.81s;--beat:-1.43s">
+            <g transform="translate(0 166) scale(-0.78 0.78) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bag"/></g>
+          </g>
+        </g>
+        <g class="crowd-middle">
+          <g class="crossing-walker" style="--rest:86px;--pace:7.30s;--phase:-1.807s;--direction:normal;--step:0.72s;--beat:-0.10s">
+            <g transform="translate(0 91) scale(0.93 0.93) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bag"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:-85px;--pace:7.56s;--phase:-1.083s;--direction:normal;--step:0.81s;--beat:-0.29s">
+            <g transform="translate(0 51) scale(1.03 1.03) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#cup"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:329px;--pace:7.82s;--phase:-4.725s;--direction:reverse;--step:0.90s;--beat:-0.48s">
+            <g transform="translate(0 106) scale(0.95 0.95) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bob"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:468px;--pace:7.30s;--phase:-3.508s;--direction:normal;--step:0.72s;--beat:-0.67s">
+            <g transform="translate(0 86) scale(1.01 1.01) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#knit"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:641px;--pace:7.56s;--phase:-3.130s;--direction:reverse;--step:0.81s;--beat:-0.86s">
+            <g transform="translate(0 92) scale(-0.96 0.96) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bag"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:874px;--pace:7.82s;--phase:-2.127s;--direction:reverse;--step:0.90s;--beat:-1.05s">
+            <g transform="translate(0 76) scale(1.00 1) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bob"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:1048px;--pace:7.30s;--phase:-6.089s;--direction:normal;--step:0.72s;--beat:-1.24s">
+            <g transform="translate(0 70) scale(0.92 0.92) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#cap"/></g>
+          </g>
+        </g>
+        <g class="crowd-near">
+          <g class="crossing-walker" style="--rest:224px;--pace:3.04s;--phase:-1.008s;--direction:normal;--step:0.72s;--beat:-0.10s">
+            <g transform="translate(0 -117) scale(1.29 1.29) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#cap"/></g>
+          </g>
+          <g class="crossing-walker" style="--rest:718px;--pace:3.30s;--phase:-1.211s;--direction:reverse;--step:0.81s;--beat:-0.29s">
+            <g transform="translate(0 -77) scale(1.24 1.24) translate(-150 0)"><use class="commuter-sway" href="/assets/p5/commuters.svg#bun"/></g>
+          </g>
+        </g>
+      </svg>
+      <span class="loader-status">正在载入</span>
+    </div>
+  </div>
+  <script type="module" src="/app.js?v=p5-center"></script>
 </body>
 </html>

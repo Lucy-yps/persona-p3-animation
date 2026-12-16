@@ -67,6 +67,7 @@ const server = http.createServer(async (req, res) => {
       'Accept-Ranges': 'bytes',
       'Last-Modified': info.mtime.toUTCString()
     };
+    if (/\.(html|js|css)$/.test(file)) headers['Cache-Control'] = 'no-cache';
     let range;
     if (req.headers.range) {
       range = byteRange(req.headers.range, info.size);

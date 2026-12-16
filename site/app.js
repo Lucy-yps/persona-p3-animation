@@ -1,13 +1,21 @@
 import { scenes } from './scenes.js';
 import { paint } from './poster.js';
+import { setupInterests } from './assets/p3/interests.js';
+import { setupHand } from './assets/cards/hand.js';
 
 const stage = document.querySelector('main');
 const canvas = stage.querySelector('canvas');
+const street = stage.querySelector('.street');
 const portrait = stage.querySelector('.portrait');
 const copy = stage.querySelector('.copy');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 720px)');
+const root = document.documentElement;
+const showInterests = setupInterests(scenes.p3, motion);
 let current;
+let sceneEntry = 0;
+let holdTimer;
+let loadTimer;
 const calendar = stage.querySelector('.calendar');
 const weekdayName = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
 let minuteTimer;
@@ -33,62 +41,120 @@ function updateCalendar() {
 document.addEventListener('visibilitychange', updateCalendar);
 window.addEventListener('pageshow', updateCalendar);
 
-function waterSequence(media, character) {
-  const still = new Image();
-  still.src = media.still;
-  still.alt = character + '倒立沉入水中';
-  portrait.replaceChildren(still);
-  if (motion.matches) return;
-  // The first shot opens on white. Keep its end pose for reduced motion and
-  // playback failures, without flashing that pose before the opening frame.
-  still.hidden = true;
-  const revealStill = () => { still.hidden = false; };
-  setTimeout(revealStill, 1600);
-
-  function clip(src, loop) {
-    const video = document.createElement('video');
-    Object.assign(video, { muted: true, playsInline: true, loop, preload: 'auto' });
-    video.setAttribute('aria-hidden', 'true');
-    video.src = src;
-    return video;
-  }
-  const intro = clip(media.intro, false);
-  const water = clip(media.loop, true);
-  portrait.append(water, intro);
-  function show(video, onFrame) {
-    const ready = () => {
+function whenVideoFrame(video, ready, after = 0) {
+  if (video.requestVideoFrameCallback) {
+    const present = (_, frame) => {
       if (!video.isConnected) return;
-      video.classList.add('visible');
-      onFrame?.();
+      if (frame.mediaTime >= after) ready();
+      else video.requestVideoFrameCallback(present);
     };
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(ready);
-    else video.addEventListener('playing', ready, {once:true});
-    video.play().catch(() => { if (video.isConnected) video.remove(); });
+    video.requestVideoFrameCallback(present);
+    return;
   }
-  function handoff() {
-    if (intro.isConnected) show(water, () => intro.remove());
-  }
-  intro.addEventListener('ended', handoff, {once:true});
-  intro.addEventListener('error', handoff, {once:true});
-  water.addEventListener('error', () => water.remove(), {once:true});
-  show(intro, revealStill);
+  const present = () => {
+    if (!video.isConnected || video.currentTime < after) return;
+    video.removeEventListener('timeupdate', present);
+    ready();
+  };
+  video.addEventListener('timeupdate', present);
 }
 
-function setMedia(scene) {
+function clip(src, loop) {
+  const video = document.createElement('video');
+  Object.assign(video, { muted:true, playsInline:true, loop, preload:'auto' });
+  video.setAttribute('aria-hidden', 'true');
+  video.src = src;
+  return video;
+}
+
+function waterMedia(scene) {
+  if (scene.waterSequence && !scene.video && !scene.image) {
+    return scene.waterSequence[narrow.matches ? 'mobile' : 'desktop'];
+  }
+}
+
+// Load the incoming still during the draw. Seek past the blank opening of
+// the dive while the old scene is still on screen, without starting playback.
+const diveStart = 1.05;
+function prepare(page) {
+  if (page === 'p5') {
+    street.loading = 'eager';
+    return { background: street };
+  }
+  const scene = scenes[page];
+  const media = waterMedia(scene);
+  const image = new Image();
+  image.src = media?.still || scene.image || scene.fallback;
+  if (!media || motion.matches) return { image };
+  const intro = clip(media.intro, false);
+  intro.currentTime = diveStart;
+  return { image, intro, media };
+}
+
+function waterSequence(media, character, ready, prepared) {
+  const still = prepared?.image || new Image();
+  if (still.getAttribute('src') !== media.still) still.src = media.still;
+  still.alt = character + '倒立沉入水中';
+  portrait.replaceChildren(still);
+  const useStill = () => still.decode().then(ready, ready);
+  if (motion.matches) {
+    useStill();
+    return;
+  }
+
+  const intro = prepared?.media === media ? prepared.intro : clip(media.intro, false);
+  const water = clip(media.loop, true);
+  portrait.append(water, intro);
+  function show(video, onFrame, onFailure, after) {
+    whenVideoFrame(video, () => {
+      video.classList.add('visible');
+      onFrame();
+    }, after);
+    video.addEventListener('error', onFailure, {once:true});
+    video.play().catch(onFailure);
+  }
+  function handoff() {
+    if (!water.isConnected || !water.paused) return;
+    const removeIntro = () => { intro.remove(); ready(); };
+    show(water, removeIntro, () => {
+      water.remove();
+      intro.remove();
+      useStill();
+    });
+  }
+  intro.addEventListener('ended', handoff, {once:true});
+  // Both aspect ratios start with about one second of pure white.
+  show(intro, ready, () => {
+    if (!intro.isConnected) return;
+    intro.remove();
+    useStill();
+    handoff();
+  }, diveStart);
+}
+
+function setMedia(scene, ready, prepared) {
   for (const old of portrait.querySelectorAll('video')) {
     old.remove();
     old.pause();
     old.removeAttribute('src');
     old.load();
   }
-  const cinematic = !!scene.waterSequence && !scene.video && !scene.image;
-  stage.classList.toggle('cinematic', cinematic);
-  if (cinematic) {
-    waterSequence(scene.waterSequence[narrow.matches ? 'mobile' : 'desktop'], scene.character);
+  const media = waterMedia(scene);
+  stage.classList.toggle('cinematic', !!media);
+  portrait.hidden = scene === scenes.p5;
+  if (portrait.hidden) {
+    portrait.replaceChildren();
+    const { background } = prepared || prepare('p5');
+    background.decode().then(ready, ready);
     return;
   }
-  const image = new Image();
+  if (media) {
+    waterSequence(media, scene.character, ready, prepared);
+    return;
+  }
+  const image = prepared?.image || new Image();
   image.alt = scene.character;
+  image.addEventListener('load', ready, {once:true});
   image.src = scene.image || scene.fallback;
   image.onerror = () => { image.onerror = null; image.src = scene.fallback; };
   portrait.replaceChildren(image);
@@ -96,7 +162,7 @@ function setMedia(scene) {
   const video = document.createElement('video');
   Object.assign(video, { muted: true, playsInline: true, autoplay: true, loop: true });
   video.setAttribute('aria-label', scene.character);
-  video.addEventListener('playing', () => { image.hidden = true; }, { once: true });
+  whenVideoFrame(video, () => { video.classList.add('visible'); image.hidden = true; ready(); });
   const fallback = () => { image.hidden = false; video.remove(); };
   video.addEventListener('error', fallback, { once: true });
   video.src = scene.video;
@@ -104,10 +170,66 @@ function setMedia(scene) {
   video.play().catch(fallback);
 }
 
-function render() {
+function enterScene(prepared) {
+  clearTimeout(holdTimer);
+  clearTimeout(loadTimer);
+  const entry = ++sceneEntry;
+  const waitsForArtwork = !prepared && (current === 'p3' || current === 'p5');
+  const minimum = current === 'p5' ? 720 : 420;
+  const earliest = performance.now() + (motion.matches ? 0 : minimum);
+  let revealed = false;
+  root.classList.toggle('is-loading', waitsForArtwork);
+  stage.classList.remove('enter');
+  void stage.offsetWidth;
+
+  function reveal() {
+    if (entry !== sceneEntry || revealed) return;
+    revealed = true;
+    clearTimeout(holdTimer);
+    clearTimeout(loadTimer);
+    stage.classList.add('enter');
+    root.classList.remove('is-loading');
+  }
+
+  if (waitsForArtwork) loadTimer = setTimeout(reveal, 3200);
+  setMedia(scenes[current], () => {
+    if (!waitsForArtwork || entry !== sceneEntry || revealed) return;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(reveal, Math.max(0, earliest - performance.now()));
+  }, prepared);
+  if (!waitsForArtwork) reveal();
+}
+
+// Keep the lettering selectable and the tilt of every cutting stable on return.
+function setClippings(paragraph, { body, redLetters = [] }) {
+  paragraph.className = 'clippings';
+  const tilts = [-9, 6, -4, -2, 2, -4, 1, 3, 6, -2, 0, -5, 8];
+  for (const [index, line] of body.split('\n').entries()) {
+    const row = document.createElement('span');
+    row.className = 'cut-line';
+    const previous = paragraph.lastElementChild;
+    if (previous) previous.append('\n');
+    const first = line.search(/[^，。]/);
+    for (const [i, char] of Array.from(line).entries()) {
+      const piece = document.createElement('span');
+      const offset = i - first;
+      piece.textContent = char;
+      piece.style.rotate = (offset === 0 ? -10 : tilts[(i + index * 5) % tilts.length]) + 'deg';
+      if (/[，。]/.test(char)) piece.className = 'mark';
+      else if (offset === 0) piece.className = 'initial';
+      else if (redLetters[index]?.includes(char)) piece.className = 'accent';
+      // Hang a leading full stop on the preceding line without changing the source text.
+      (offset < 0 && previous ? previous : row).append(piece);
+    }
+    paragraph.append(row);
+  }
+}
+
+function render(prepared) {
   current = location.pathname.slice(1);
   const scene = scenes[current];
-  document.documentElement.dataset.scene = current;
+  root.dataset.scene = current;
+  showInterests(current === 'p3');
   updateCalendar();
   document.title = current.toUpperCase() + ' · ' + scene.character;
   for (const link of document.querySelectorAll('nav a')) {
@@ -118,27 +240,21 @@ function render() {
   for (const [field, tag] of [['title','h1'], ['subtitle','h2'], ['body','p']]) {
     if (!scene[field].trim()) continue;
     const el = document.createElement(tag);
-    el.textContent = scene[field];
+    if (current === 'p5' && field === 'body') setClippings(el, scene);
+    else el.textContent = scene[field];
     copy.append(el);
   }
   copy.hidden = !copy.childElementCount;
-  setMedia(scene);
-  paint(canvas, current);
-  stage.classList.remove('enter');
-  void stage.offsetWidth;
-  stage.classList.add('enter');
+  enterScene(prepared);
+  paintBackdrop();
 }
 
-document.querySelector('nav').addEventListener('click', event => {
-  const link = event.target.closest('a');
-  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  if (link.pathname === location.pathname) return;
-  history.pushState(null, '', link.href);
-  render();
-});
-window.addEventListener('popstate', render);
-motion.addEventListener('change', () => setMedia(scenes[current]));
-narrow.addEventListener('change', () => { if (stage.classList.contains('cinematic')) setMedia(scenes[current]); });
-new ResizeObserver(() => paint(canvas, current)).observe(stage);
+function paintBackdrop() {
+  if (!stage.classList.contains('cinematic')) paint(canvas, current);
+}
+
+setupHand({ motion, prepare, render });
+motion.addEventListener('change', () => enterScene(prepare(current)));
+narrow.addEventListener('change', () => { if (stage.classList.contains('cinematic')) enterScene(); });
+new ResizeObserver(paintBackdrop).observe(stage);
 render();

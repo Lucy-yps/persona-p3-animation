@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420">
+  <defs>
+    <pattern id="ink" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <circle cx="6" cy="6" r="5"/><circle cx="17" cy="17" r="5"/>
+    </pattern>
+    <path id="star" d="m0-44 10 30 35-4-26 22 14 33L2 21l-28 23 7-37-32-14 36-4z"/>
+  </defs>
+  <path fill="#f10b28" d="M0 0h300v420H0z"/>
+  <path fill="url(#ink)" d="M0 0h300v24L0 183zm0 373 300-151v198H0z"/>
+  <path fill="#090812" d="M0 0h182L0 127zm0 163L300 7v64L170 160l74-21L0 292zm300 31v74L0 408v-56l160-105-66 15zM158 420l142-96v96z"/>
+  <path fill="#fff9eb" d="M0 127 143 45l-57 44 105-39L0 161zm0 195 187-99-68 54 181-64v15L70 342l48-50L0 347zm178 98 122-69v28z"/>
+  <path fill="#f10b28" d="m0 217 300-128v73L0 290z"/>
+  <use href="#star" transform="translate(92 64) rotate(19) scale(1.2)" fill="#090812" stroke="#fff9eb" stroke-width="6"/>
+  <use href="#star" transform="translate(95 59) rotate(19) scale(.59)" fill="#f10b28"/>
+  <use href="#star" transform="translate(206 320) rotate(-14) scale(1.02)" fill="#fff9eb" stroke="#090812" stroke-width="7"/>
+  <use href="#star" transform="translate(202 325) rotate(-14) scale(.56)" fill="#090812"/>
+  <use href="#star" transform="translate(253 284) scale(.34)" fill="#fff9eb"/>
+</svg>
