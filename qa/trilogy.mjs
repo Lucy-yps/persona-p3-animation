@@ -135,7 +135,7 @@ try {
       report.divePassed = true;
     }
     const state=await evaluate(`({path:location.pathname,active:document.querySelector('nav a[aria-current=page]').pathname,words:Array.from(document.querySelectorAll('nav.hand > a'),a=>a.textContent.trim()),empty:document.querySelector('.copy').childElementCount===0,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,remaining:document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.animationName)})`);
-    check(state.path === '/'+scene && state.active === state.path && state.empty === (scene !== 'p5') && state.words.join(' ')==='P3 P4 P5' && state.width===state.scrollWidth,'Navigation, text or overflow');
+    check(state.path === '/'+scene && state.active === state.path && state.empty === (scene !== 'p5') && state.words.join(' ')==='喜好 作品 理念' && state.width===state.scrollWidth,'Navigation, text or overflow');
     if (scene === 'p5') {
       check(await evaluate(noPortrait), 'P5 foreground media reappeared after entrance');
       state.clippings = await evaluate(`(async () => {
@@ -223,6 +223,7 @@ try {
         const flight = document.querySelector('.played-card');
         if (flight) {
           const r = box(flight);
+          trace.label ??= flight.textContent;
           trace.origin ??= r;
           if (Math.abs(r.x-innerWidth/2) < innerWidth*.2 && Math.abs(r.y-innerHeight/2) < innerHeight*.2 &&
               r.width > trace.source.width * 1.2) trace.centered = true;
@@ -259,6 +260,7 @@ try {
       check(!trace.origin && trace.overlay, 'Reduced motion must fade without flying');
     } else {
       check(trace.covered && trace.centered && trace.ms, 'Missing centered card or route cover ' + scene);
+      check(trace.label === await evaluate(card(scene) + '.textContent'), 'Played card label mismatch ' + scene);
       check(Math.hypot(trace.origin.x-trace.source.x, trace.origin.y-trace.source.y) < 4, 'Card origin mismatch ' + scene);
     }
   }
