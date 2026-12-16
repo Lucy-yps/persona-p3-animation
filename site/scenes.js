@@ -77,10 +77,8 @@ export const scenes = {
       }
     }
   },
-  p4: {
-    character: '鸣上悠', title: '', subtitle: '', body: '',
-    image: '', video: '', fallback: '/assets/p4/silhouette.webp'
-  },
+  // 作品页的奖项、项目和链接在 assets/p4/works-data.js。
+  p4: { title: '', subtitle: '', body: '' },
   p5: {
     character: '雨宫莲（Joker）', title: '', subtitle: '',
     body: `我愿意为一张牌飞出的弧

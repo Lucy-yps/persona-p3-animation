@@ -1,13 +1,5 @@
 // Draw static print layers at the actual viewport size. Animation runs on
 // separate compositor layers, so a settled scene needs no canvas frame loop.
-function polygon(c, points, color) {
-  c.fillStyle = color;
-  c.beginPath();
-  points.forEach(([x,y], i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
-  c.closePath();
-  c.fill();
-}
-
 function tide(c, w, h, x, y, mobile) {
   const sky = c.createLinearGradient(0, h, w*.8, 0);
   sky.addColorStop(0,'#021430'); sky.addColorStop(.52,'#07367b'); sky.addColorStop(1,'#147ebb');
@@ -47,40 +39,14 @@ function tide(c, w, h, x, y, mobile) {
   }
 }
 
-function broadcast(c,w,h,x,y,mobile) {
-  c.fillStyle='#f6c91b'; c.fillRect(0,0,w,h);
-  c.save(); c.translate(x,y+h*.09); c.rotate(-.085);
-  const ww = mobile ? w*1.05 : Math.max(w*.61,h*.85), hh=h*.74;
-  const frame=(dw,dh,offset,color) => {
-    c.beginPath(); c.roundRect(-dw/2+offset,-dh/2+offset,dw,dh,Math.min(dw,dh)*.16);
-    c.fillStyle=color; c.fill();
-  };
-  frame(ww,hh,h*.022,'#ef8518'); frame(ww,hh,0,'#2b2b31');
-  frame(ww*.975,hh*.969,0,'#f6db60'); frame(ww*.938,hh*.93,0,'#36343a');
-  frame(ww*.912,hh*.891,0,'#e6ad1e'); c.clip();
-  const palette=['#ffee72','#e8be24','#f8df40','#f29a22','#d5663a','#679894'];
-  for(let i=0;i<6;i++){c.fillStyle=palette[i];c.fillRect(-ww/2+ww*i/6,-hh/2,ww/6+1,hh);}
-  c.fillStyle='#26262e';c.fillRect(-ww/2,hh*.27,ww,hh*.035);
-  for(let i=0;i<26;i++){
-    c.fillStyle=i%2 ? '#f5df5d' : '#282831';
-    c.fillRect(-ww/2+i*ww/26,hh*.31,ww/26+1,hh*.07);
-  }
-  c.restore();
-  for(let i=0;i<43;i++) {
-    const left=w*(.023+(i*.619)%1*.25), top=h*(.12+(i*.751)%1*.63);
-    c.fillStyle='#ba891d55'; c.fillRect(left,top,1+w*((i*11)%19)/1100,1);
-  }
-}
-
-export function paint(canvas, scene) {
-  const draw = {p3:tide,p4:broadcast}[scene];
-  const w=canvas.clientWidth,h=canvas.clientHeight;
-  if (!w || !h || !draw) return;
-  const scale=Math.min(devicePixelRatio,2);
-  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
-  const c=canvas.getContext('2d');
-  c.scale(scale,scale);
-  const mobile=w<=720;
-  const x=w*(mobile?.64:.69),y=h*(mobile?.425:.43);
-  draw(c,w,h,x,y,mobile);
+export function paint(canvas) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const scale = Math.min(devicePixelRatio, 2);
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const c = canvas.getContext('2d');
+  c.scale(scale, scale);
+  const mobile = w <= 720;
+  tide(c, w, h, w * (mobile ? .64 : .69), h * (mobile ? .425 : .43), mobile);
 }

@@ -107,8 +107,8 @@ try {
     }
     const route = `document.documentElement.dataset.scene === '${scene}'`;
     const noPortrait = "document.querySelector('.portrait:empty')?.getClientRects().length === 0";
-    if (scene === 'p5') {
-      check(await evaluate(`${route} && ${noPortrait}`), 'P5 kept foreground media after playing the card');
+    if (scene !== 'p3') {
+      check(await evaluate(`${route} && ${noPortrait}`), scene + ' kept foreground media after playing the card');
     } else {
       check(await until(route + " && document.querySelector('.portrait img')?.naturalWidth>0"),'Portrait and route');
     }
@@ -136,6 +136,20 @@ try {
     }
     const state=await evaluate(`({path:location.pathname,active:document.querySelector('nav a[aria-current=page]').pathname,words:Array.from(document.querySelectorAll('nav.hand > a'),a=>a.textContent.trim()),empty:document.querySelector('.copy').childElementCount===0,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,remaining:document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.animationName)})`);
     check(state.path === '/'+scene && state.active === state.path && state.empty === (scene !== 'p5') && state.words.join(' ')==='喜好 作品 理念' && state.width===state.scrollWidth,'Navigation, text or overflow');
+    if (scene === 'p4') {
+      state.works = await evaluate(`(async () => {
+        const { awards, projects } = await import('/assets/p4/works-data.js');
+        const page = document.querySelector('.works');
+        const records = Array.from(page.querySelectorAll('.honour h2'));
+        const rows = Array.from(page.querySelectorAll('.channel-name'));
+        return {
+          awards: records.length === awards.length && records.every((el,i) => el.textContent === awards[i].title),
+          channels: rows.length === projects.length && rows.every((el,i) => el.textContent.startsWith(projects[i].name)),
+          visible: !page.hidden && page.scrollWidth === page.clientWidth
+        };
+      })()`);
+      check(Object.values(state.works).every(Boolean), 'Works page, records or project names');
+    }
     if (scene === 'p5') {
       check(await evaluate(noPortrait), 'P5 foreground media reappeared after entrance');
       state.clippings = await evaluate(`(async () => {
@@ -177,6 +191,17 @@ try {
     check(state.remaining.join() === (scene === 'p3' ? 'waterlight' : ''), 'Unsettled scene '+scene);
     const shot=await cdp('Page.captureScreenshot',{format:'png',fromSurface:true});
     await writeFile(path.join(out,scene+'.png'),Buffer.from(shot.data,'base64'));
+    if (scene === 'p4' && await evaluate("document.querySelectorAll('.channel').length > 1")) {
+      const channel = "document.querySelector('.channel:nth-of-type(2)')";
+      await evaluate(channel + ".focus()");
+      for (const type of ['keyDown','keyUp']) await cdp('Input.dispatchKeyEvent',
+        {type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:type==='keyDown'?'\r':''});
+      check(await until(`document.querySelector('.sweep').getAnimations().length === 1`, 1), 'Missing channel sweep');
+      check(await until(`!document.querySelector('.broadcast[aria-busy]') &&
+        ${channel}.matches('[aria-pressed=true],[aria-expanded=true]') &&
+        document.querySelector('.program-info h3').firstChild.textContent === ${channel}.querySelector('.channel-name').firstChild.textContent`),
+        'Channel preview does not match selection');
+    }
     report.states.push({...state,entrance:before});
   }
   const card = scene => `document.querySelector('nav.hand > a[href="/${scene}"]')`;

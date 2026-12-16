@@ -1,6 +1,7 @@
 import { scenes } from './scenes.js';
 import { paint } from './poster.js';
 import { setupInterests } from './assets/p3/interests.js';
+import { setupWorks } from './assets/p4/works.js';
 import { setupHand } from './assets/cards/hand.js';
 
 const stage = document.querySelector('main');
@@ -12,6 +13,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 720px)');
 const root = document.documentElement;
 const showInterests = setupInterests(scenes.p3, motion);
+const showWorks = setupWorks(motion);
 let current;
 let sceneEntry = 0;
 let holdTimer;
@@ -77,6 +79,7 @@ function waterMedia(scene) {
 // the dive while the old scene is still on screen, without starting playback.
 const diveStart = 1.05;
 function prepare(page) {
+  if (page === 'p4') return {};
   if (page === 'p5') {
     street.loading = 'eager';
     return { background: street };
@@ -141,9 +144,10 @@ function setMedia(scene, ready, prepared) {
   }
   const media = waterMedia(scene);
   stage.classList.toggle('cinematic', !!media);
-  portrait.hidden = scene === scenes.p5;
+  portrait.hidden = scene === scenes.p5 || scene === scenes.p4;
   if (portrait.hidden) {
     portrait.replaceChildren();
+    if (scene === scenes.p4) return ready();
     const { background } = prepared || prepare('p5');
     background.decode().then(ready, ready);
     return;
@@ -230,8 +234,9 @@ function render(prepared) {
   const scene = scenes[current];
   root.dataset.scene = current;
   showInterests(current === 'p3');
+  showWorks(current === 'p4');
   updateCalendar();
-  document.title = current.toUpperCase() + ' · ' + scene.character;
+  document.title = current === 'p4' ? '作品频道' : current.toUpperCase() + ' · ' + scene.character;
   for (const link of document.querySelectorAll('nav a')) {
     if (link.pathname === location.pathname) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -250,7 +255,7 @@ function render(prepared) {
 }
 
 function paintBackdrop() {
-  if (!stage.classList.contains('cinematic')) paint(canvas, current);
+  if (current === 'p3' && !stage.classList.contains('cinematic')) paint(canvas);
 }
 
 setupHand({ motion, prepare, render });

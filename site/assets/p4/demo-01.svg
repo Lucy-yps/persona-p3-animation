@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#e85942"/><stop offset=".35" stop-color="#ff9036"/><stop offset=".68" stop-color="#ffd341"/><stop offset="1" stop-color="#fff7ac"/>
+    </linearGradient>
+    <pattern id="flats" width="37" height="22" patternUnits="userSpaceOnUse">
+      <path fill="#392337" d="M0 0h37v22H0z"/>
+      <path fill="#fa8945" d="M3 3h8v5H3zm18 0h4v5h-4zm-7 11h11v4H14z"/>
+      <path fill="#ffe280" d="M27 3h5v5h-5zM4 14h6v4H4z"/>
+    </pattern>
+    <g id="house">
+      <path d="M0 15 18 1h27l20 15v3H0zM6 19h54v33H6z"/>
+      <path d="M12 25h6v8h-6zm8 0h8v8h-8zm18 0h5v8h-5zm7 0h7v8h-7z" fill="#ffae41"/>
+      <path d="M18 38h10v8H18zm24 0h4v8h-4z" fill="#d45533"/>
+      <path d="M5 17h55v2H5zM21 4h23v2H21z" fill="#a24a39"/>
+    </g>
+    <g id="pole">
+      <path d="M-5 0H5v233H-5zM-38 12h72v5h-72zm7 21h58v4h-58zm16 11h11v26h-11zM7 45h14v22H7zm-1 28h17v3H6zM-35 4h5v8h-5zm50 0h5v8h-5zm10 0h5v8h-5zm-49 21h4v8h-4zM-8 87H9v4H-8zm0 7H9v3H-8z"/>
+      <path d="m-27 17 22 18m31-18L5 35M1 91l24-55M5 110l17 28" stroke="#231d30" stroke-width="3" fill="none"/>
+      <path d="M-6 1h2v30h-2zM-16 46h2v22h-2zM-6 74h2v12h-2z" fill="#e77535"/>
+    </g>
+    <g id="clock" fill-rule="evenodd">
+      <path d="M12 0h12v48h12v8H0v-8h12V14H4V7h8zm34 0h36v20h-6v10h-6v9h-6v17H52V36h6v-9h6v-9h6V10H46zM95 12h10v10H95zm0 22h10v10H95z"/>
+      <path d="M118 0h32v6h5v18h-6v7h6v19h-5v6h-32V46h25V33h-19V23h19V10h-25zm54 0h30v10h-24v12h23v6h5v22h-6v6h-28v-6h-6V6h6zm6 32v14h16V32z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v240H0z"/>
+  <circle cx="470" cy="124" r="104" fill="#ffd35d" opacity=".24"/>
+  <circle cx="470" cy="124" r="79" fill="#ffe279" opacity=".38"/>
+  <circle cx="470" cy="124" r="56" fill="#fff7b7"/>
+  <g fill="#ffbd51">
+    <path d="M0 28h68v5h17v5h14v4h45v5h44v4H83v-4H0zm246 14h38v-6h8v-4h56v5h22v6h19v4H246zm351-2h45v-9h21v-8h57v41H562v-6h40z"/>
+    <path d="M0 90h78v-8h32v5h9v6h42v4h17v3H0zm347 19h36v-6h25v5h8v5h29v3h-98zm120 22h56v-4h46v7H467zm-27-75h17v-5h13v5h26v3h-56z"/>
+  </g>
+  <path fill="#ffdf72" d="M347 62h70v3h-70zM0 51h96v3H0zm105 0h41v3h-41zM540 83h47v-6h53v5h80v9H536zm-25 12h79v3h-79zm-180 29h72v4h-72zM25 124h152v3H25z"/>
+  <path fill="#f49441" d="m0 151 62-28 47 12 44-14 83 37 89-17 55 27 41-17 37-6 34 10 79-38 49 12 68-18 32 8v121H0Z"/>
+  <path fill="#c75a3c" d="M0 174h30v-12h32v-16h10v-10h26v28h21v-14h49v-9h11v-4h32v28h33v9h9v-24h28v7h38v18h12v-12h17v5h48v-12h15v11h20v6h36v-12h42v-7h39v-7h18v-17h53v-16h40v11h26v11h45v104H0Z"/>
+  <g fill="#743443">
+    <path d="M0 138h51v-16h27v52h39v-13h30v14h44v-17h29v20h91v12h26v-10h60v-9h27v17h24v-5h12v-7h38v-5h37v-8h22v-17h34v20h75v-32h54v106H0Z"/>
+    <use href="#house" x="264" y="153"/><use href="#house" x="358" y="157"/>
+    <use href="#house" x="473" y="150"/>
+  </g>
+  <g fill="#322235">
+    <path d="M0 131h19v-13h40v14h29v66h95v-18h46v-10h14v10h13v7h40v16h65v-9h21v-6h23v11h25v-7h56v-7h47v-22h99v-26h88v103H0z"/>
+    <path fill="url(#flats)" d="M0 142h84v58H0zm193 44h56v34h-56zm348-17h73v46h-73zm100-28h68v76h-68z"/>
+    <use href="#house" x="88" y="154"/><use href="#house" x="143" y="175"/><use href="#house" x="245" y="164"/>
+    <use href="#house" x="305" y="181"/><use href="#house" x="429" y="172"/><use href="#house" x="479" y="165"/>
+  </g>
+  <path fill="#201e29" d="M0 162h30v28h12v-6h60v22h77v6h66v-8h35v5h111v-4h69v9h46v-18h50v-15h126v-20h38v79H0Z"/>
+  <g fill="none" stroke="#241c2c" shape-rendering="geometricPrecision">
+    <path d="M-10 45Q292 3 612 30q56-4 122-35M-10 52Q327 7 586 36Q659 24 735 2M-10 23Q260 72 649 39L726 7" stroke-width="2.5"/>
+    <path d="M-6 74Q78 147 117 136Q332 268 589 53Q640 62 725 44M22 48Q330 30 594 34M362-17Q505 58 603 36M418-6Q523 46 637 35M132 140Q348 271 637 39M635 37Q651 84 730 85" stroke-width="1.6"/>
+    <path d="M116 126Q91 132-10 81M-6 55Q87 118 137 142M614 77Q664 120 730 127" stroke-width="3"/>
+  </g>
+  <g fill="#231d30">
+    <use href="#pole" transform="translate(616 22) skewX(3)"/>
+    <use href="#pole" transform="translate(121 118) scale(.52)"/>
+    <path d="M0 205h720v5H0zm0 19h720v16H0zM48 202h6v30h-6zm97 0h6v30h-6zm97 0h6v30h-6zm97 0h6v30h-6zm97 0h6v30h-6zm97 0h6v30h-6zm97 0h6v30h-6z"/>
+    <path d="m495 73 9 2 4 5 5-6 8-2-7 5-6 7-7-7zm33 19 5 1 3 3 5-4 5 1-5 2-5 5-5-5zm-164-18 7 3 4 5 5-6 6-1-6 4-5 7-6-7z"/>
+  </g>
+  <use href="#clock" x="160" y="75" fill="#7a3435"/>
+  <use href="#clock" x="156" y="70" fill="#fffbe2"/>
+</svg>

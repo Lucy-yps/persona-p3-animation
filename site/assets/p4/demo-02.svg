@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240">
+  <defs>
+    <pattern id="blocks" width="90" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)">
+      <rect width="90" height="60" fill="#257c87"/>
+      <path fill="none" stroke="#47acaa" stroke-width="4" d="M0 0h90v60H0zM28 0v60M0 38h90m-28 0V0"/>
+      <path fill="#3f9295" d="M32 4h26v30H32zm-28 0h20v30H4zm0 38h20v14H4z"/>
+    </pattern>
+    <g id="pin">
+      <path d="M0 0Q-40-38-40-61a40 40 0 1 1 80 0Q40-38 0 0Z" fill="#ff6221" stroke="#162242" stroke-width="5"/>
+      <circle cy="-61" r="26" fill="#fff3c5"/>
+      <path d="M-15-54v-12m10-10v32M5-73v24m10-17v11" fill="none" stroke="#122140" stroke-width="5"/>
+    </g>
+    <path id="stream" d="M0 26Q166 85 216 202T430 218Q537 92 753 140"/>
+    <path id="main" d="M-42 225 281 54l203-5L610-12M322 256l45-117 433-177M90-32l122 210 149-46 240 67 146-19M14 148l80-4 96 118M398 240 563-7"/>
+  </defs>
+  <path fill="url(#blocks)" d="M0 0h720v240H0z"/>
+  <use href="#stream" stroke="#88cfbd" stroke-width="52" fill="none"/>
+  <use href="#stream" stroke="#1c4e69" stroke-width="43" fill="none"/>
+  <use href="#main" stroke="#1b5666" stroke-width="14" fill="none"/>
+  <use href="#main" stroke="#9de2ca" stroke-width="6" fill="none"/>
+  <path fill="none" stroke="#ffdc16" stroke-width="5" stroke-dasharray="11 6" d="m64 171 122-65 107 30 74-5 172-60 96 51"/>
+  <g fill="#ffdf12" stroke="#142c45" stroke-width="3">
+    <circle cx="64" cy="171" r="9"/><circle cx="293" cy="136" r="9"/>
+    <circle cx="539" cy="71" r="9"/><circle cx="635" cy="122" r="9"/>
+  </g>
+  <g fill="none" stroke="#fff5bc" stroke-width="2">
+    <ellipse cx="367" cy="142" rx="79" ry="22" opacity=".6"/><ellipse cx="367" cy="142" rx="52" ry="14"/>
+  </g>
+  <use href="#pin" transform="translate(186 106) scale(.47)"/>
+  <use href="#pin" transform="translate(635 122) scale(.54)"/>
+  <use href="#pin" transform="translate(367 142)"/>
+  <rect x="157" y="178" width="406" height="45" rx="13" fill="#111f37"/>
+  <path stroke="#ffdc20" stroke-width="4" d="M178 193v13m8-17v20m8-24v30m8-16v4m8-18v30m8-26v22m8-16v10m8-11v12m8-20v28m8-20v12m8-11v10m8-16v22m8-26v30m8-23v16m8-11v6m8-13v20m8-25v30m8-23v16m8-12v8m8-9v10m8-17v24m8-26v28m8-16v4m8-14v24m8-26v28m8-19v10m8-7v4m8-10v16m8-20v24m8-18v12m8-9v6m8-9v12m8-18v24m8-25v26m8-19v12m8-8v4m8-12v20m8-23v26m8-21v16m8-12v8m8-15v22m8-26v30m8-22v14m8-10v6m8-11v16m8-10v4m8-8v12"/>
+</svg>

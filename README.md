@@ -8,9 +8,21 @@
 
 [site/assets/cards/](site/assets/cards/) 中的三张 SVG 是牌面。`hand.css` 定义布局与全屏图案，`hand.js` 顶部的三个时间值控制展开起点、铺满屏幕的时刻和揭开新页面的时长，单位为毫秒。直接打开页面保留原有加载画面，出牌时会提前准备目标页的素材。
 
+## 作品频道
+
+在 [site/assets/p4/works-data.js](site/assets/p4/works-data.js) 维护 `/p4` 的全部奖项和项目。保存后刷新网页即可看到更新。
+
+- `awards` 的第一条会重点展示。每项的 `title` 是奖项名称。`year`、`competition`、`project`、`contribution` 分别填写年份、赛事全称、获奖项目和个人贡献，留空的字段会隐藏。
+- 证书图片放进 `site/assets/p4/certificates/`，把 `certificate` 填为类似 `/assets/p4/certificates/aic.jpg` 的路径，访客可点「查看证书」打开原图。
+- `projects` 按数组顺序自动编号。用真实项目替换示例时，删除该条的 `placeholder: true`。用 `name`、`description`、`contribution` 填写项目名、简介与个人贡献，技术栈 `technologies` 使用字符串数组。
+- `githubUrl` 和 `demoUrl` 分别填写仓库、演示的完整网址。两项单独控制「查看 GitHub」「在线演示」的显示。
+- 项目截图放进 `site/assets/p4/screenshots/`，在 `screenshot` 填类似 `/assets/p4/screenshots/clock.png` 的路径。未提供截图的真实项目会显示电视测试色条。
+
+桌面点击频道、旋钮或上下选台键切换预览。手机点击频道展开，再点一次折叠。键盘聚焦频道后可用 ↑、↓、Home、End 选台，Enter 或空格确认，手机布局下按 Esc 可折叠。系统开启减少动态效果后会立即切换内容。
+
 ## 更换人物或文字
 
-三页共用 [site/scenes.js](site/scenes.js)。各页的 `title`、`subtitle`、`body` 支持换行，留空即可隐藏。
+P3 和 P5 的文字在 [site/scenes.js](site/scenes.js) 中。`title`、`subtitle`、`body` 支持换行，留空即可隐藏。
 
 P5 使用[红黑街景](site/assets/p5/street.png)作为整屏背景，不加载前景人物。中央剪贴字的正文放在 `p5.body`，每行的红字由 `p5.redLetters` 指定。当前按七行、每行约十一字排版，字号、行距和日历留白在 [clippings.css](site/assets/p5/clippings.css) 中调整。
 
@@ -21,9 +33,8 @@ P3 的五个二级页面在同一文件的 `p3.categories` 中维护。修改对
 | 页面 | 素材目录 | 预览轮廓的造型参考 |
 | --- | --- | --- |
 | /p3 | site/assets/p3/ | [P3 Reload](https://asia.sega.com/p3r/cht/) |
-| /p4 | site/assets/p4/ | [鸣上悠角色页](https://p-atlus.jp/p4d/character/character01.html) |
 
-P3 和 P4 支持更换人物。例如，把透明立绘放在 `site/assets/p4/hero.webp`，将 p4 的 `image` 填为 `/assets/p4/hero.webp`。角色视频可以放在同一目录，并把 `video` 填为对应路径。视频优先播放，静音循环。系统开启减少动态效果时显示立绘。P4 默认使用 `silhouette.webp`。
+把透明立绘放在 `site/assets/p3/hero.webp`，将 P3 的 `image` 填为 `/assets/p3/hero.webp`。角色视频可以放在同一目录，并把 `video` 填为对应路径。视频优先播放，静音循环。系统开启减少动态效果时显示立绘。
 
 ## 构图与验收
 

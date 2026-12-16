@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+  <defs>
+    <path id="track" d="M-120 420C110 675-130 918 371 881S1063 990 1420 790Q1540 720 1544 608"/>
+    <path id="top" d="M830-120C1256-9 1440-122 1429 169S1544 456 1740 524"/>
+  </defs>
+  <use href="#top" stroke="#ffed74" stroke-width="166"/>
+  <use href="#top" stroke="#ffaf12" stroke-width="137"/>
+  <use href="#top" stroke="#ff7a19" stroke-width="78"/>
+  <use href="#top" stroke="#ffdc18" stroke-width="49"/>
+  <use href="#track" stroke="#ffed74" stroke-width="189"/>
+  <use href="#track" stroke="#ffab13" stroke-width="155"/>
+  <use href="#track" stroke="#ff6d1a" stroke-width="98"/>
+  <use href="#track" stroke="#29262a" stroke-width="48"/>
+  <use href="#track" stroke="#fff3cb" stroke-width="20"/>
+  <path d="M-60 94q283 1 440-163M800 979q590 25 705-298" stroke="#fffad3" stroke-opacity=".46" stroke-width="5"/>
+</svg>

@@ -10,9 +10,10 @@
     document.documentElement.dataset.scene = initialScene;
     document.documentElement.classList.toggle('is-loading', initialScene === 'p3' || initialScene === 'p5');
   </script>
-  <style>html { background:#071b42 } html[data-scene=p5] { background:#080809 }</style>
-  <link rel="stylesheet" href="/style.css?v=p5-center">
+  <style>html { background:#071b42 } html[data-scene=p4] { background:#ffda0c } html[data-scene=p5] { background:#080809 }</style>
+  <link rel="stylesheet" href="/style.css?v=works">
   <link rel="stylesheet" href="/assets/p3/interests.css">
+  <link rel="stylesheet" href="/assets/p4/works.css">
   <link rel="stylesheet" href="/assets/cards/hand.css">
   <link rel="stylesheet" href="/assets/p5/clippings.css?v=p5-center">
 </head>
@@ -64,6 +65,44 @@
         <div class="items" tabindex="0" role="group" aria-labelledby="collection-title"></div>
       </section>
     </div>
+    <section class="works" aria-labelledby="works-title" hidden>
+      <div class="studio">
+        <header class="station">
+          <img class="station-icon" src="/assets/p4/station.svg" alt="">
+          <h1 id="works-title">作品频道</h1>
+          <i class="station-rule" aria-hidden="true"></i>
+          <span class="on-air">正在播出</span>
+          <i class="test-bars" aria-hidden="true"></i>
+        </header>
+        <section class="honours" aria-label="获奖记录"></section>
+        <section class="tuner" aria-labelledby="program-title">
+          <div class="programs">
+            <h2 id="program-title">
+              <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="m14 10-10 10 10 10m20-20 10 10-10 10M29 3 19 37"/></svg>
+              GitHub 项目
+            </h2>
+            <div class="channels" role="group" aria-labelledby="program-title"></div>
+            <div class="key-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> 切换频道</div>
+          </div>
+          <div class="receiver" id="receiver" role="region" aria-label="项目预览" hidden>
+            <div class="crt">
+              <div class="broadcast" aria-live="polite" aria-atomic="true"></div>
+              <i class="sweep" aria-hidden="true"></i>
+            </div>
+            <div class="hardware">
+              <i class="test-bars" aria-hidden="true"></i>
+              <button type="button" class="tuning-knob" aria-label="下一个频道" title="下一个频道"></button>
+              <div class="rocker">
+                <button type="button" aria-label="上一个频道" title="上一个频道">▲</button>
+                <button type="button" aria-label="下一个频道" title="下一个频道">▼</button>
+              </div>
+              <i class="speaker" aria-hidden="true"></i>
+              <i class="lamp" aria-hidden="true"></i>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
     <time class="calendar" hidden>
       <svg class="lunar-calendar" viewBox="0 0 400 112" aria-hidden="true">
         <defs>
@@ -181,6 +220,6 @@
       <span class="loader-status">正在载入</span>
     </div>
   </div>
-  <script type="module" src="/app.js?v=p5-center"></script>
+  <script type="module" src="/app.js?v=works"></script>
 </body>
 </html>

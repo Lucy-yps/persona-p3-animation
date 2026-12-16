@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240">
+  <defs>
+    <pattern id="film" width="32" height="25" patternUnits="userSpaceOnUse">
+      <rect width="32" height="25" fill="#242328"/>
+      <rect x="7" y="7" width="17" height="11" rx="2" fill="#fff1c7"/>
+    </pattern>
+    <symbol id="coast" viewBox="0 0 304 190">
+      <path fill="#69bcd7" d="M0 0h304v190H0z"/>
+      <path d="M-10 55q12-30 41-23Q38 3 73 15q13 4 18 21 20 0 26 19zM187 68q18-22 37-19 24-44 56-11 26-1 37 30z" fill="#fffbdf"/>
+      <circle cx="197" cy="62" r="35" fill="#ffd851"/>
+      <path d="m-10 115 81-42 32 20 22-14 42 33 86-75 70 64v50H-10" fill="#42637d"/>
+      <path fill="#fff9d9" d="m213 72 40-35 28 26-19-8-7 11-12-9Z"/>
+      <path d="M0 114h304v76H0Z" fill="#2e8da4"/>
+      <path stroke="#c8ece5" stroke-width="3" d="M164 123h56m-39 7h57m-82 7h32m12 0h12m-40 7h33m-65 9h51"/>
+      <path d="m0 62 82 52 57 32 169 24v22H0" fill="#1a343f"/>
+      <path d="M30 134v-31h115l16 25v14z" fill="#ffeeca"/>
+      <path d="m37 111 110 1 7 11-117-4Z" fill="#29515e"/>
+      <path d="m39 125 122 7" stroke="#ff4f22" stroke-width="6"/>
+      <path d="M79 145V67m-14 6h29M0 53q61 26 79 16 83 40 187 15" fill="none" stroke="#2e3040" stroke-width="3"/>
+    </symbol>
+  </defs>
+  <path fill="#242328" d="M0 0h720v240H0z"/>
+  <path fill="url(#film)" d="M0 0h720v25H0zm0 215h720v25H0z"/>
+  <use href="#coast" width="304" height="190" x="-117" y="25" opacity=".65"/>
+  <use href="#coast" width="304" height="190" x="208" y="25"/>
+  <g transform="translate(837 0) scale(-1 1)">
+    <use href="#coast" width="304" height="190" y="25" opacity=".7"/>
+    <rect y="25" width="304" height="190" fill="#ff5821" opacity=".4"/>
+  </g>
+  <rect x="206" y="23" width="308" height="194" fill="none" stroke="#ffda17" stroke-width="4"/>
+  <path d="M-10 120h196" stroke="#ffb826" stroke-width="190" opacity=".24"/>
+</svg>
