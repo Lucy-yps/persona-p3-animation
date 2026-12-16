@@ -26,18 +26,18 @@
 }
 .card span {
   position:absolute; inset:0 0 13%; display:grid; place-items:center;
-  font:900 .51em/1 "Archivo Black","Arial Black",sans-serif;
-  letter-spacing:-.095em; padding-right:.09em; transform:skewX(-12deg);
+  font:900 .36em/1 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  white-space:nowrap; transform:skewX(-9deg);
   -webkit-text-stroke:.04em #001459; paint-order:stroke fill;
   text-shadow:0 .055em #00dffe,.025em .1em #00105f;
   pointer-events:none;
 }
 .card[data-page=p4] span {
   color:#17141f; text-shadow:.035em .045em #fff9b1;
-  -webkit-text-stroke:0; transform:skewX(-7deg); font-size:.46em;
+  bottom:16%; -webkit-text-stroke:0; transform:skewX(-7deg); font-size:.32em;
 }
 .card[data-page=p5] span {
-  transform:rotate(-10deg) skewX(-12deg); -webkit-text-stroke:.14em #070710;
+  transform:rotate(-10deg) skewX(-9deg); -webkit-text-stroke:.1em #070710;
   text-shadow:.045em .09em #070710;
 }
 .hand a {
