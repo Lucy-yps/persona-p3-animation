@@ -11,7 +11,7 @@
     document.documentElement.classList.toggle('is-loading', initialScene === 'p3' || initialScene === 'p5');
   </script>
   <style>html { background:#071b42 } html[data-scene=p4] { background:#fff628 } html[data-scene=p5] { background:#080809 }</style>
-  <link rel="stylesheet" href="/style.css?v=golden">
+  <link rel="stylesheet" href="/style.css?v=tides">
   <link rel="stylesheet" href="/assets/p3/interests.css">
   <link rel="stylesheet" href="/assets/p4/works.css?v=golden">
   <link rel="stylesheet" href="/assets/cards/hand.css">
@@ -99,19 +99,37 @@
     <time class="calendar" hidden>
       <svg class="lunar-calendar" viewBox="0 0 400 112" aria-hidden="true">
         <defs>
-          <linearGradient id="tide-band"><stop stop-color="#1d50ff" stop-opacity="0"/><stop offset=".18" stop-color="#1348ed"/><stop offset=".62" stop-color="#00419e"/><stop offset="1" stop-color="#006edf"/></linearGradient>
-          <linearGradient id="tide-edge"><stop stop-color="#00ceff" stop-opacity=".08"/><stop offset=".48" stop-color="#06c3ff"/><stop offset="1" stop-color="#0641cb"/></linearGradient>
+          <linearGradient id="tide-depth" x2="0" y2="1">
+            <stop stop-color="#023dff" stop-opacity=".65"/>
+            <stop offset=".47" stop-color="#0030e8"/>
+            <stop offset=".69" stop-color="#002bdc" stop-opacity=".96"/>
+            <stop offset="1" stop-color="#163be5" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="tide-glass" x2="0" y2="1">
+            <stop stop-color="#0089ff" stop-opacity=".68"/>
+            <stop offset=".42" stop-color="#00dfff" stop-opacity=".48"/>
+            <stop offset=".68" stop-color="#1340ed" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#073bee" stop-opacity=".08"/>
+          </linearGradient>
+          <linearGradient id="lunar-shadow">
+            <stop stop-color="#3c2e27"/><stop offset=".58" stop-color="#201e2a"/><stop offset="1" stop-color="#101534"/>
+          </linearGradient>
         </defs>
-        <path fill="url(#tide-band)" d="M0 20C47 -1 77 34 139 22S230 1 294 20s71-2 106-12v73c-46 19-88-4-143 1s-100 14-155 4S28 96 0 78Z"/>
-        <text data-field="english" x="9" y="68" fill="#0a227f" opacity=".8" font-size="60" font-weight="1000" textLength="396" lengthAdjust="spacingAndGlyphs"></text>
-        <path fill="url(#tide-edge)" opacity=".74" d="M0 48c64-29 91 17 161-4s94-22 143-6 64 6 96-3v28c-66 20-86-18-154-7S124 82 72 65 24 61 0 65Z"/>
-        <text data-field="date" x="236" y="72" text-anchor="end" class="lunar-date"></text>
-        <path d="M240 30h40l-20 36Z" fill="#061034"/>
-        <text data-field="weekday" x="260" y="48" class="lunar-week"></text>
-        <circle cx="331" cy="54" r="26" fill="#ffe719"/>
-        <path d="M335 29a25 25 0 0 0-1 50 26 26 0 0 1 1-50" fill="#776403"/>
-        <text x="277" y="95" text-anchor="end" class="lunar-period" data-field="period"></text>
-        <text x="288" y="94" class="lunar-clock" data-field="clock"></text>
+        <text data-field="lunarDay" x="29" y="70" class="lunar-day" textLength="371" lengthAdjust="spacingAndGlyphs"></text>
+        <!-- Each path contains two identical 400-unit periods, including the lower edge. -->
+        <g class="lunar-tides">
+          <path fill="url(#tide-depth)" d="M0 69C72 69 112 32 200 32S328 69 400 69C472 69 512 32 600 32S728 69 800 69V113H0Z"/>
+          <path fill="url(#tide-glass)" d="M0 55Q100 27 200 55T400 55T600 55T800 55V100Q700 83 600 100T400 100T200 100T0 100Z"/>
+          <path fill="url(#tide-glass)" opacity=".8" d="M0 73C85 73 87 50 158 50S320 73 400 73C485 73 487 50 558 50S720 73 800 73V107Q700 92 600 107T400 107T200 107T0 107Z"/>
+          <path fill="#002fe4" opacity=".68" d="M0 71Q100 67 200 71T400 71T600 71T800 71V98Q700 83 600 98T400 98T200 98T0 98Z"/>
+        </g>
+        <text data-field="date" x="223" y="66" text-anchor="end" class="lunar-date"></text>
+        <path d="M226 32h46l-23 35Z" fill="#43caff" opacity=".85"/>
+        <text data-field="weekday" x="249" y="57" class="lunar-week"></text>
+        <circle cx="324" cy="61" r="28.5" fill="#ffda00"/>
+        <path d="M324 34.5a26.5 26.5 0 0 1 0 53Z" fill="url(#lunar-shadow)"/>
+        <text x="262" y="91" text-anchor="end" class="lunar-period" data-field="period"></text>
+        <text x="324" y="106" text-anchor="middle" class="lunar-clock" data-field="clock"></text>
       </svg>
       <svg class="heist-calendar" viewBox="0 0 294 204" aria-hidden="true">
         <defs>
@@ -218,6 +236,6 @@
       <span class="loader-status">正在载入</span>
     </div>
   </div>
-  <script type="module" src="/app.js?v=golden"></script>
+  <script type="module" src="/app.js?v=tides"></script>
 </body>
 </html>

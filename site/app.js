@@ -34,7 +34,9 @@ function updateCalendar() {
     hour < 18 ? '下午' : hour < 23 ? '夜晚' : '深夜';
   const clock = [hour, now.getMinutes()].map(n => String(n).padStart(2, '0')).join(':');
   const weekday = '日一二三四五六'[now.getDay()];
-  const fields = { month, day, date: month + '/' + day, weekday, english: weekdayName.format(now).toUpperCase(), period, clock };
+  const english = weekdayName.format(now).toUpperCase();
+  const lunarDay = [0, 6].includes(now.getDay()) ? 'WEEKEND' : english;
+  const fields = { month, day, date: month + '/' + day, weekday, english, lunarDay, period, clock };
   for (const el of calendar.querySelectorAll('[data-field]')) el.textContent = fields[el.dataset.field];
   calendar.dateTime = now.toISOString();
   calendar.setAttribute('aria-label', `${now.getFullYear()}年${month}月${day}日 星期${weekday} ${period} ${clock}`);
@@ -178,8 +180,10 @@ function enterScene(prepared) {
   clearTimeout(holdTimer);
   clearTimeout(loadTimer);
   const entry = ++sceneEntry;
-  const waitsForArtwork = !prepared && (current === 'p3' || current === 'p5');
-  const minimum = current === 'p5' ? 720 : 420;
+  // P5's crowd is part of the entrance, even when the hand preloaded the street.
+  const playCrowd = current === 'p5' && !motion.matches;
+  const waitsForArtwork = playCrowd || (!prepared && current !== 'p4');
+  const minimum = playCrowd ? 1100 : 420;
   const earliest = performance.now() + (motion.matches ? 0 : minimum);
   let revealed = false;
   root.classList.toggle('is-loading', waitsForArtwork);
@@ -259,7 +263,9 @@ function paintBackdrop() {
 }
 
 setupHand({ motion, prepare, render });
-motion.addEventListener('change', () => enterScene(prepare(current)));
+motion.addEventListener('change', () => {
+  if (current === 'p3' || root.classList.contains('is-loading')) enterScene(prepare(current));
+});
 narrow.addEventListener('change', () => { if (stage.classList.contains('cinematic')) enterScene(); });
 new ResizeObserver(paintBackdrop).observe(stage);
 render();

@@ -68,7 +68,7 @@ try {
   if (mobile) await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
   const check = (ok,msg) => {if (!ok) throw Error(msg)};
   const loaderShown = "document.documentElement.classList.contains('is-loading')";
-  async function captureLoader(scene) {
+  async function captureLoader(scene, filename = scene+'-loading') {
     check(await evaluate(loaderShown + " && getComputedStyle(document.querySelector('.scene-loader')).visibility === 'visible'"), 'Missing loader for '+scene);
     if (scene === 'p3') {
       const label = await evaluate("document.querySelector('.loader-tide .loader-status').textContent");
@@ -93,7 +93,33 @@ try {
       report.crowdMotionPassed = true;
     }
     const shot = await cdp('Page.captureScreenshot', {format:'png', fromSurface:true});
-    await writeFile(path.join(out, scene+'-loading.png'),Buffer.from(shot.data,'base64'));
+    await writeFile(path.join(out, filename+'.png'),Buffer.from(shot.data,'base64'));
+  }
+  async function checkTides() {
+    const area = await evaluate(`(() => {
+      const {x,y,width,height} = document.querySelector('.lunar-calendar').getBoundingClientRect();
+      return {x,y,width,height,scale:752/width};
+    })()`);
+    const sample = () => evaluate(`(() => {
+      const paths = [...document.querySelectorAll('.lunar-tides path')];
+      const date = document.querySelector('.lunar-date').getBoundingClientRect();
+      return {
+        x: paths.map(path => new DOMMatrix(getComputedStyle(path).transform).m41),
+        durations: paths.map(path => getComputedStyle(path).animationDuration),
+        date: [date.x, date.y]
+      };
+    })()`);
+    const first = await sample();
+    for (const frame of [1,2]) {
+      if (frame === 2) await sleep(950);
+      const image = await cdp('Page.captureScreenshot',{format:'png',clip:area});
+      await writeFile(path.join(out,'p3-tide-'+frame+'.png'),Buffer.from(image.data,'base64'));
+    }
+    const last = await sample();
+    check(first.x.length === 4 && new Set(first.durations).size === 4 &&
+      last.x.every((x,i) => Math.abs(x - first.x[i]) > 1), 'Calendar waves did not move independently');
+    check(first.date.join() === last.date.join(), 'The calendar text moved with the water');
+    report.calendarTides = {first,last};
   }
   await cdp('Page.navigate',{url});
   check(await until("location.pathname==='/p3' && document.querySelector('nav a[aria-current]')"),'Root redirect');
@@ -195,7 +221,11 @@ try {
     })()`);
     check(calendar.hidden === (scene === 'p4'), 'Incorrect calendar visibility');
     if (scene !== 'p4') check(calendar.label && !calendar.overlapsNav, 'Calendar and navigation layout');
-    check(state.remaining.join() === (scene === 'p3' ? 'waterlight' : ''), 'Unsettled scene '+scene);
+    if (scene === 'p3') {
+      check(state.remaining.filter(name => name === 'lunar-tide').length === 4,'Missing calendar animation');
+      await checkTides();
+    }
+    check(state.remaining.filter(name => name !== 'lunar-tide').join() === (scene === 'p3' ? 'waterlight' : ''), 'Unsettled scene '+scene);
     const shot=await cdp('Page.captureScreenshot',{format:'png',fromSurface:true});
     await writeFile(path.join(out,scene+'.png'),Buffer.from(shot.data,'base64'));
     if (scene === 'p4' && await evaluate("document.querySelectorAll('.channel').length > 1")) {
@@ -284,8 +314,10 @@ try {
     check(await until('window.cardTrace?.done', 4), 'Card did not play ' + scene);
     const trace = await evaluate('window.cardTrace');
     report.cards.push({scene,mode,...trace});
+    const playsCrowd = scene === 'p5' && mode === 'normal';
+    if (playsCrowd) await captureLoader('p5','p5-card-crowd');
+    check(!!trace.loader === playsCrowd, 'Unexpected loading state on '+scene);
     await settled(scene);
-    check(!trace.loader, 'Loader interrupted ' + scene);
     if (mode === 'bounce') {
       check(trace.lifted && !trace.overlay && await evaluate('history.length') === trace.history, 'Active card did not bounce in place');
     } else if (mode === 'reduced') {
@@ -319,7 +351,7 @@ try {
   await choose('p5');
   await settled('p5');
   report.rapidInputPassed = true;
-  // Only full navigations use the standalone loading scenes.
+  // The P5 crowd must also play on a direct visit.
   await cdp('Page.navigate',{url:new URL('p5',url).href});
   check(await until(loaderShown + " && document.querySelector('.crowd-near .commuter-sway')", 3), 'Missing direct P5 loader');
   await captureLoader('p5');
