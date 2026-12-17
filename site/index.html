@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-scene="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
-  <title>Persona</title>
+  <title>Persona · 个人作品集</title>
   <script>
-    const initialScene = location.pathname.slice(1);
+    const initialScene = location.pathname.match(/^\/(p[345])\/?$/)?.[1] ?? 'home';
     document.documentElement.dataset.scene = initialScene;
     document.documentElement.classList.toggle('is-loading', initialScene === 'p3' || initialScene === 'p5');
   </script>
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/assets/p4/works.css?v=golden">
   <link rel="stylesheet" href="/assets/cards/hand.css">
   <link rel="stylesheet" href="/assets/p5/clippings.css?v=p5-center">
+  <link rel="stylesheet" href="/assets/home/intro.css?v=hd-opening">
 </head>
 <body>
   <main id="stage">
@@ -163,6 +164,39 @@
     <a class="card" href="/p4" data-page="p4"><span>作品</span></a>
     <a class="card" href="/p5" data-page="p5"><span>理念</span></a>
   </nav>
+  <main class="home-intro" aria-labelledby="home-title">
+    <div class="home-content">
+      <header class="home-heading">
+        <div class="home-heading-top">
+          <p>个人作品集</p>
+          <button class="home-replay" type="button" hidden>重播开场</button>
+        </div>
+        <h1 id="home-title">PERSONA</h1>
+      </header>
+      <nav class="home-chapters" aria-label="作品集页面">
+        <a class="home-chapter home-interests" href="/p3">
+          <span class="home-art" aria-hidden="true"></span>
+          <span class="home-label">我的爱好</span>
+        </a>
+        <a class="home-chapter home-works" href="/p4">
+          <span class="home-art" aria-hidden="true"><span class="home-tv"></span></span>
+          <span class="home-label">我的作品</span>
+        </a>
+        <a class="home-chapter home-ideas" href="/p5">
+          <span class="home-art" aria-hidden="true"></span>
+          <span class="home-label">我的理念</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+  <dialog class="home-film" aria-labelledby="film-title">
+    <video src="/assets/home/star-opening.mp4?v=hd-opening" muted playsinline preload="none" aria-hidden="true"></video>
+    <div class="home-film-title">
+      <p>个人作品集</p>
+      <h2 id="film-title">PERSONA</h2>
+    </div>
+    <button class="home-skip" type="button" aria-label="跳过开场动画" autofocus>skip</button>
+  </dialog>
   <button type="button" class="works-intro" hidden aria-label="SKIP，跳过 MY WORKS 片头">
     <canvas aria-hidden="true"></canvas>
     <svg class="ident-art" aria-hidden="true"></svg>
@@ -236,6 +270,9 @@
       <span class="loader-status">正在载入</span>
     </div>
   </div>
-  <script type="module" src="/app.js?v=tides"></script>
+  <script type="module">
+    if (document.documentElement.dataset.scene === 'home') import('/assets/home/intro.js');
+    else import('/app.js?v=home-intro');
+  </script>
 </body>
 </html>

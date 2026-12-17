@@ -4,7 +4,7 @@ import { setupInterests } from './assets/p3/interests.js';
 import { setupWorks } from './assets/p4/works.js';
 import { setupHand } from './assets/cards/hand.js';
 
-const stage = document.querySelector('main');
+const stage = document.getElementById('stage');
 const canvas = stage.querySelector('canvas');
 const street = stage.querySelector('.street');
 const portrait = stage.querySelector('.portrait');
@@ -19,6 +19,11 @@ let sceneEntry = 0;
 let holdTimer;
 let loadTimer;
 const calendar = stage.querySelector('.calendar');
+const tabTitles = {
+  p3: '我的爱好',
+  p4: '我的作品',
+  p5: '我的理念'
+};
 const weekdayName = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
 let minuteTimer;
 
@@ -234,20 +239,17 @@ function setClippings(paragraph, { body, redLetters = [] }) {
 }
 
 function render(prepared, fromHistory = false) {
-  current = location.pathname.slice(1);
-  const scene = scenes[current];
+  const page = location.pathname.match(/^\/(p[345])\/?$/)?.[1];
+  if (!page) return;
+  current = page;
+  const scene = scenes[page];
   root.dataset.scene = current;
   showInterests(current === 'p3');
   showWorks(current === 'p4', fromHistory);
   updateCalendar();
-  const tabTitles = {
-  p3: '我的爱好',
-  p4: '我的作品',
-  p5: '我的理念'
-};
-document.title = tabTitles[current];
-  for (const link of document.querySelectorAll('nav a')) {
-    if (link.pathname === location.pathname) link.setAttribute('aria-current','page');
+  document.title = tabTitles[page];
+  for (const link of document.querySelectorAll('.hand a')) {
+    if (link.dataset.page === page) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   copy.replaceChildren();

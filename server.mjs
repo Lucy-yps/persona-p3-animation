@@ -33,16 +33,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const url = new URL(req.url, 'http://localhost');
-    if (url.pathname === '/') {
-      res.writeHead(302, { Location: '/p3' + url.search }).end();
-      return;
-    }
     const pathname = decodeURIComponent(url.pathname);
     if (/^\/p[345]\/$/.test(pathname)) {
       res.writeHead(308, { Location: pathname.slice(0, -1) + url.search }).end();
       return;
     }
-    const route = /^\/p[345]$/.test(pathname);
+    const route = pathname === '/' || pathname === '/index.html' || /^\/p[345]$/.test(pathname);
     if (!route && !/^\/(assets\/|app\.js$|poster\.js$|scenes\.js$|style\.css$)/.test(pathname)) {
       res.writeHead(404).end();
       return;
@@ -95,5 +91,5 @@ server.on('error', error => {
   process.exitCode = 1;
 });
 server.listen(port, '127.0.0.1', () => {
-  console.log('Persona  http://127.0.0.1:' + server.address().port + '/p3');
+  console.log('Persona  http://127.0.0.1:' + server.address().port + '/');
 });

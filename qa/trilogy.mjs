@@ -121,8 +121,40 @@ try {
     check(first.date.join() === last.date.join(), 'The calendar text moved with the water');
     report.calendarTides = {first,last};
   }
-  await cdp('Page.navigate',{url});
-  check(await until("location.pathname==='/p3' && document.querySelector('nav a[aria-current]')"),'Root redirect');
+  const home = "document.querySelector('.home-intro')";
+  const homeVisible = `location.pathname === '/' && ${home} && getComputedStyle(${home}).display === 'grid'`;
+  const p3Entry = "document.querySelector('.home-interests')";
+  const opening = "document.querySelector('.home-film')";
+  const openingVideo = `${opening}.querySelector('video')`;
+  await cdp('Page.navigate', { url: new URL('/', url).href });
+  check(await until(homeVisible), 'Homepage intro did not appear');
+  report.home = await evaluate(`({ title: document.title, animation: getComputedStyle(${p3Entry}).animationName,
+    routes: Array.from(${home}.querySelectorAll('a'), link => link.pathname),
+    matchesReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches })`);
+  check(report.home.title === 'Persona · 个人作品集' && report.home.animation === 'home-chapter-in' &&
+    report.home.routes.join(',') === '/p3,/p4,/p5', 'Homepage title, animation or navigation');
+  check(await until(`${opening}.open && ${openingVideo}.currentTime > 1.8`, 8), 'Star opening did not autoplay');
+  check(await evaluate(`${openingVideo}.videoWidth === 1920 && ${openingVideo}.videoHeight === 920`),
+    'Homepage did not load the sharper opening video');
+  check(await evaluate(`(() => {
+    const button = document.querySelector('.home-skip');
+    const style = getComputedStyle(button);
+    return button.textContent.trim() === 'skip' && style.borderTopWidth === '0px' &&
+      style.backgroundColor === 'rgba(0, 0, 0, 0)';
+  })()`), 'Homepage skip control must be borderless text');
+  const openingShot = await cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
+  await writeFile(path.join(out, 'home-opening.png'), Buffer.from(openingShot.data, 'base64'));
+  await evaluate(`${openingVideo}.currentTime = ${openingVideo}.duration - .12; true`);
+  check(await until(`!${opening}.open`, 3), 'Homepage intro did not close at the end');
+  await evaluate("document.querySelector('.home-replay').click(); true");
+  check(await until(`${opening}.open && ${openingVideo}.currentTime < 2`, 4), 'Homepage intro did not restart');
+  await evaluate("document.querySelector('.home-skip').click(); true");
+  check(await evaluate(`!${opening}.open && ${openingVideo}.paused`), 'Homepage intro could not be skipped');
+  await evaluate(`Promise.all(${home}.getAnimations({subtree:true}).map(animation => animation.finished))`);
+  const homeShot = await cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
+  await writeFile(path.join(out, 'home.png'), Buffer.from(homeShot.data, 'base64'));
+  await evaluate(`${p3Entry}.click(); true`);
+  check(await until("location.pathname==='/p3' && document.querySelector('.hand a[aria-current]')"), 'Homepage did not open P3');
   await captureLoader('p3');
   async function inspect(scene) {
     check(await until('!('+loaderShown+") && document.querySelector('main').classList.contains('enter')"), 'Scene did not leave the loader');
@@ -358,6 +390,10 @@ try {
   await settled('p5');
   check(await evaluate("document.querySelector('.portrait:empty')?.hidden && document.querySelector('.street').naturalWidth > 0"), 'Direct P5 artwork');
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await cdp('Page.navigate', { url: new URL('/', url).href });
+  check(await until(homeVisible) && await until("!document.querySelector('.home-replay').hidden") &&
+    await evaluate(`!${opening}.open && ${home}.getAnimations({subtree:true}).length === 0`),
+    'Homepage must respect reduced motion');
   for (const scene of ['p3','p4','p5']) {
     await cdp('Page.navigate',{url:new URL(scene,url).href});
     check(await until("document.querySelector('a[aria-current]')?.pathname==='/" +scene+ "'"),'Direct URL');
