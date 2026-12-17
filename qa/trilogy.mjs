@@ -201,6 +201,20 @@ try {
     }
     const state=await evaluate(`({path:location.pathname,active:document.querySelector('nav a[aria-current=page]').pathname,words:Array.from(document.querySelectorAll('nav.hand > a'),a=>a.textContent.trim()),empty:document.querySelector('.copy').childElementCount===0,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,remaining:document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.animationName)})`);
     check(state.path === '/'+scene && state.active === state.path && state.empty === (scene !== 'p5') && state.words.join(' ')==='喜好 作品 理念' && state.width===state.scrollWidth,'Navigation, text or overflow');
+    const handReady = await evaluate(`(async () => {
+      await document.fonts.ready;
+      const faces = [...document.querySelectorAll('.hand .face')];
+      return faces.length === 3 && document.fonts.check('900 24px "Fool Titles"', '喜好作品理念') &&
+        faces.every(face => {
+          const link = face.closest('a');
+          const box = face.querySelector('b').getBoundingClientRect();
+          const hit = document.elementFromPoint(box.x + box.width/2, box.y + box.height/2);
+          const art = getComputedStyle(face,'::before').backgroundImage;
+          return art.includes('fool-' + link.dataset.page + '.png') &&
+            box.bottom <= innerHeight && link.contains(hit);
+        });
+    })()`);
+    check(handReady, 'Missing tarot art, title font or reachable label on '+scene);
     if (scene === 'p4') {
       state.works = await evaluate(`(async () => {
         const { awards, projects } = await import('/assets/p4/works-data.js');

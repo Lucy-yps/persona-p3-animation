@@ -1,9 +1,9 @@
 [data-scene=p5] .copy:has(.clippings) {
   /* Center the seven rows in the space above the raised hand. */
-  left:50%; top:calc(50% - .4 * var(--card-width) - var(--safe-bottom) / 2);
+  left:50%; top:calc(50% - .74 * var(--card-width) - var(--safe-bottom) / 2);
   width:max-content; max-height:none; overflow:visible;
   transform:translate(-50%,-50%) rotate(-1.5deg);
-  font-size:min(4vw,5.55svh,calc((94svh - var(--hand-room)) / 12.8));
+  font-size:min(3.8vw,5.15svh,calc((92svh - var(--hand-room)) / 13.15));
 }
 .copy .clippings {
   margin:0; display:flex; flex-direction:column; white-space:normal;

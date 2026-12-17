@@ -6,7 +6,9 @@
 
 从左到右的三张手牌分别是「喜好」(`/p3`)、「作品」(`/p4`) 和「理念」(`/p5`)。点击或轻触手牌切换页面。键盘可用 Tab 或左右方向键选择，按 Enter 或空格出牌。Home 和 End 分别跳到第一张和最后一张。再次选择当前页会让牌轻弹，开启减少动态效果后页面之间使用短暂淡化。
 
-[site/assets/cards/](site/assets/cards/) 中的三张 SVG 是牌面。`hand.css` 定义布局与全屏图案，`hand.js` 顶部的三个时间值控制展开起点、铺满屏幕的时刻和揭开新页面的时长，单位为毫秒。出牌时会提前准备目标页的素材。
+[site/assets/cards/](site/assets/cards/) 中的 `fool-p3.png`、`fool-p4.png`、`fool-p5.png` 分别是「喜好」「作品」「理念」的愚者牌原图。蓝牌的倾角校正、各牌白边的裁切和底部题签都在 [hand.css](site/assets/cards/hand.css) 中设置。题签文字在 [site/index.html](site/index.html) 的 `nav.hand` 里，`fool-titles.woff2` 只包含这六个字，改成其他文字时会回退到系统字体。
+
+[hand.js](site/assets/cards/hand.js) 顶部的三个时间值控制展开起点、铺满屏幕的时刻和揭开新页面的时长，单位为毫秒。飞出的牌沿用底部牌面，出牌时会提前准备目标页的素材。
 
 「喜好」右上角的日期与时钟按访客本地时间更新。水波的四个周期在 [site/style.css](site/style.css) 的 `.lunar-tides` 中调整。周末的背景字为 WEEKEND，三角标中保留具体星期。
 

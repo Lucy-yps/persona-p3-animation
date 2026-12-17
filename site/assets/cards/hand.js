@@ -18,8 +18,8 @@ function fly(link, layer) {
   const card = document.createElement('div');
   card.className = 'card played-card';
   card.dataset.page = link.dataset.page;
-  const label = link.firstElementChild.cloneNode(true);
-  card.append(label);
+  const face = link.querySelector('.face').cloneNode(true);
+  card.append(face);
   layer.append(card);
 
   const pose = (ms, dx, dy, tilt, scale, easing = 'linear') => ({
@@ -34,7 +34,7 @@ function fly(link, layer) {
     pose(expandAt, 0, 0, 0, size, 'cubic-bezier(.58,.05,.85,.6)'),
     pose(drawTime, 0, 0, 0, cover)
   ], { duration:drawTime, fill:'both' });
-  label.animate([{opacity:1},{opacity:0}], { delay:expandAt, duration:58, fill:'forwards' });
+  face.querySelector('b').animate([{opacity:1},{opacity:0}], { delay:expandAt, duration:58, fill:'forwards' });
   return card;
 }
 

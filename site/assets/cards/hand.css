@@ -1,44 +1,90 @@
+/* The same face and live type are used in the hand and on the flying card. */
+@font-face {
+  font-family:"Fool Titles";
+  src:url("fool-titles.woff2") format("woff2");
+  font-weight:900; font-display:swap;
+}
 :root {
-  --card-width:clamp(90px,min(9.4vw,14svh),166px);
+  --card-width:clamp(72px,min(9.6vw,12.1svh),156px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
-  --hand-room:calc(1.4 * var(--card-width) + var(--safe-bottom));
+  --hand-room:calc(1.95 * var(--card-width) + var(--safe-bottom));
 }
 .hand {
-  position:fixed; left:50%; bottom:calc(var(--safe-bottom) - .34em);
+  position:fixed; left:50%; bottom:calc(var(--safe-bottom) + .12em);
   transform:translateX(-50%); display:flex; isolation:isolate;
   z-index:4; font-size:var(--card-width); pointer-events:none;
 }
 .card {
-  position:relative; display:block; width:1em; height:1.4em;
+  position:relative; display:block; width:1em; height:1.61em;
   font-size:var(--card-width); color:#fff; text-decoration:none;
-  background:var(--stock) var(--art) center / 100% 100% no-repeat;
-  border:.032em solid #fffcf0; border-radius:.074em;
-  box-shadow:0 0 0 .017em #100f20,0 .036em 0 .014em #100f20,0 .065em .14em #07031273;
+  background:var(--edge); border:.016em solid var(--edge); border-radius:.027em;
+  box-shadow:0 0 0 .009em #fffae5b3,0 .025em .025em #060512,0 .05em .11em #07031299;
 }
 .card[data-page=p3] {
-  --stock:#0228b3; --art:url("p3.svg"); --angle:-12deg; --glow:#58faff;
+  --edge:#07142a; --art:url("fool-p3.png"); --angle:-11deg; --glow:#58faff;
 }
 .card[data-page=p4] {
-  --stock:#ffda12; --art:url("p4.svg"); --angle:0deg; --glow:#ffed70;
+  --edge:#322824; --art:url("fool-p4.png"); --angle:0deg; --glow:#ffed70;
 }
 .card[data-page=p5] {
-  --stock:#ee142d; --art:url("p5.svg"); --angle:12deg; --glow:#ff4556;
+  --edge:#040305; --art:url("fool-p5.png"); --angle:11deg; --glow:#ff4556;
 }
-.card span {
-  position:absolute; inset:0 0 13%; display:grid; place-items:center;
-  font:900 .36em/1 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
-  white-space:nowrap; transform:skewX(-9deg);
-  -webkit-text-stroke:.04em #001459; paint-order:stroke fill;
-  text-shadow:0 .055em #00dffe,.025em .1em #00105f;
+.card .face {
+  position:absolute; inset:0; overflow:hidden; border-radius:.012em;
   pointer-events:none;
 }
-.card[data-page=p4] span {
-  color:#17141f; text-shadow:.035em .045em #fff9b1;
-  bottom:16%; -webkit-text-stroke:0; transform:skewX(-7deg); font-size:.32em;
+.card .face::before,.card .face::after {
+  content:""; position:absolute;
 }
-.card[data-page=p5] span {
-  transform:rotate(-10deg) skewX(-9deg); -webkit-text-stroke:.1em #070710;
-  text-shadow:.045em .09em #070710;
+.card .face::before {
+  background:var(--art) center / 100% 100% no-repeat;
+}
+.card b {
+  position:absolute; z-index:1; left:0; right:0; bottom:0;
+  text-align:center; white-space:nowrap;
+  font:900 .25em/1.18 "Fool Titles","Songti SC",SimSun,serif;
+}
+/* The blue reference is a photo of a tilted card. Straighten it inside
+   the clipped face so the hand rotation remains independent. */
+.card[data-page=p3] .face::before {
+  left:-21.8%; top:-4.65%; width:133.5%; height:122%;
+  transform-origin:0 0; transform:rotate(-7.25deg);
+}
+.card[data-page=p3] .face::after {
+  left:14%; width:72%; height:24%; bottom:-2%;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  background:radial-gradient(ellipse at 50% 100%,#0d1f3d,#1b3d75 72%,#061733);
+  box-shadow:0 0 0 .012em #041025,0 0 0 .033em #f5fbff,0 0 0 .044em #5197db,0 0 0 .056em #060e1b;
+}
+.card[data-page=p3] b {
+  transform:skewX(-7deg) translateY(.035em); font-size:.257em; color:#fffef7;
+  text-shadow:0 .035em .1em black,0 0 .18em #000;
+}
+/* Crop the scan's white margins and set the title on the paper strip. */
+.card[data-page=p4] .face::before {
+  left:-12.1%; top:-5.2%; width:115.3%; height:101%;
+}
+.card[data-page=p4] .face::after {
+  inset:81.5% 0 0; border-top:.018em solid var(--edge);
+  background:radial-gradient(#2c190f28 18%,transparent 28%) 0 0 / .015em .015em,#e7dfd1;
+}
+.card[data-page=p4] b {
+  color:#2b2624; font-size:.237em; letter-spacing:.14em; text-indent:.14em;
+}
+/* The red title breaks across the illustration on a torn black silhouette. */
+.card[data-page=p5] .face::before {
+  left:-2.05%; top:-4.7%; width:106.4%; height:105%;
+  clip-path:inset(0 0 7%);
+}
+.card[data-page=p5] .face::after {
+  inset:71% -1px -1px; background:#030203;
+  clip-path:polygon(0 70%,12% 65%,8% 27%,36% 36%,56% 14%,65% 28%,97% 11%,90% 66%,100% 74%,100% 100%,0 100%);
+}
+.card[data-page=p5] b {
+  bottom:2.5%; left:4%; font-size:.306em; line-height:1;
+  transform:rotate(-8deg) skewX(-9deg);
+  -webkit-text-stroke:.14em black; paint-order:stroke fill;
+  text-shadow:.045em .07em black;
 }
 .hand a {
   --lift:0em;
@@ -47,26 +93,26 @@
   touch-action:manipulation; pointer-events:auto; -webkit-tap-highlight-color:transparent;
   user-select:none;
 }
-.hand a + a { margin-left:-.12em }
-.hand a:nth-child(2) { --rest:-.09em; z-index:1 }
+.hand a + a { margin-left:-.034em }
+.hand a:nth-child(2) { --rest:-.06em; z-index:1 }
 .hand [aria-current] {
-  --lift:.17em; z-index:2;
-  box-shadow:0 0 0 .017em var(--glow),0 0 .12em .015em var(--glow),0 .04em .16em #040619a8;
+  --lift:.14em; z-index:2;
+  box-shadow:0 0 0 .013em white,0 0 0 .032em var(--glow),0 0 .14em .024em var(--glow),0 .04em .16em #040619a8;
 }
 .hand a:focus-visible { outline:.025em solid #fff; outline-offset:.047em }
-.hand:not(.playing) a:focus-visible { --lift:.34em; z-index:3 }
+.hand:not(.playing) a:focus-visible { --lift:.27em; z-index:3 }
 @media (hover:hover) and (pointer:fine) {
-  .hand:not(.playing) a:hover { --lift:.34em; z-index:3 }
+  .hand:not(.playing) a:hover { --lift:.27em; z-index:3 }
   /* Keep the exposed lower edge clickable while the card lifts. */
-  .hand:not(.playing) a:hover::after { content:""; position:absolute; inset:100% 0 auto; height:.4em }
+  .hand:not(.playing) a:hover::after { content:""; position:absolute; inset:100% 0 auto; height:.36em }
 }
 .hand.playing a { --lift:-.15em; transition-duration:.14s }
 .hand .drawn { opacity:0 }
 @media(max-width:720px) {
-  :root { --card-width:clamp(68px,min(22vw,10.2svh),103px) }
+  :root { --card-width:clamp(64px,min(26vw,9.95svh),103px) }
 }
 @media(max-height:540px) and (orientation:landscape) {
-  :root { --card-width:clamp(64px,15svh,78px) }
+  :root { --card-width:clamp(52px,14svh,76px) }
 }
 
 .card-transition {
