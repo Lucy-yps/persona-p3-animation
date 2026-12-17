@@ -113,7 +113,14 @@ try {
       check(await until(route + " && document.querySelector('.portrait img')?.naturalWidth>0"),'Portrait and route');
     }
     const before=await evaluate("document.querySelector('main').getAnimations({subtree:true}).map(a=>a.animationName)");
-    check(before.includes({p3:'ripple',p4:'scan',p5:'slash'}[scene]), 'Missing entrance for '+scene);
+    if (scene === 'p4') {
+      const intro = "document.querySelector('.works-intro')";
+      check(await evaluate(`!${intro}.hidden && document.querySelector('.hand').inert`), 'Missing TV opening');
+      check(await until(`${intro}.hidden && !document.querySelector('.hand').inert`,8), 'TV hand-off');
+      check(await evaluate("document.querySelector('.station-tv').textContent.replace(/\\s/g,'') === 'MYWORKS'"), 'TV title');
+    } else {
+      check(before.includes({p3:'ripple',p5:'slash'}[scene]), 'Missing entrance for '+scene);
+    }
     await sleep(1800);
     if (scene === 'p3') {
       const device = mobile ? 'mobile' : 'desktop';
@@ -304,6 +311,7 @@ try {
   for (const [action,target] of [['back','p4'],['back','p3'],['forward','p4'],['forward','p5']]) {
     await evaluate('history.'+action+'()');
     await settled(target);
+    check(await evaluate("document.querySelector('.works-intro').hidden"), 'Replayed TV on history navigation');
   }
   report.historyPassed=true;
   await play('p3');
@@ -322,6 +330,7 @@ try {
     await cdp('Page.navigate',{url:new URL(scene,url).href});
     check(await until("document.querySelector('a[aria-current]')?.pathname==='/" +scene+ "'"),'Direct URL');
     check(await evaluate("document.querySelector('main').getAnimations({subtree:true}).length===0"),'Reduced motion');
+    check(await evaluate("document.querySelector('.works-intro').hidden"), 'TV opening must respect reduced motion');
     if (scene === 'p3') check(await until("!document.querySelector('.portrait video') && document.querySelector('.portrait img')?.currentSrc.endsWith('-still.webp') && document.querySelector('.portrait img').naturalWidth>0"),'Reduced motion dive still');
     if (scene === 'p5') check(await evaluate("document.querySelector('.crossing-crowd').getAnimations({subtree:true}).length===0"), 'P5 crowd must respect reduced motion');
     check(await until('!('+loaderShown+')'), 'Reduced motion loader did not clear');

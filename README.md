@@ -8,11 +8,15 @@
 
 [site/assets/cards/](site/assets/cards/) 中的三张 SVG 是牌面。`hand.css` 定义布局与全屏图案，`hand.js` 顶部的三个时间值控制展开起点、铺满屏幕的时刻和揭开新页面的时长，单位为毫秒。直接打开页面保留原有加载画面，出牌时会提前准备目标页的素材。
 
-## 作品频道
+## 作品频道 · MY WORKS
+
+直接打开 [作品页](http://127.0.0.1:4175/p4) 或打出「作品」手牌时会播放约 6.8 秒的片头。点击画面、轻触屏幕或按 Esc 可跳过。点击页头小电视可重播。浏览器前进、后退和系统开启减少动态效果时直接显示作品页。
+
+片头的镜头、蝴蝶轨迹和电视回弹时间在 [intro.js](site/assets/p4/intro.js) 中。片头与页头共用 [television.js](site/assets/p4/television.js) 中的电视和英文标题图形。
 
 在 [site/assets/p4/works-data.js](site/assets/p4/works-data.js) 维护 `/p4` 的全部奖项和项目。保存后刷新网页即可看到更新。
 
-- `awards` 的第一条会重点展示。每项的 `title` 是奖项名称。`year`、`competition`、`project`、`contribution` 分别填写年份、赛事全称、获奖项目和个人贡献，留空的字段会隐藏。
+- `awards` 中的 `title` 是奖项名称。`year`、`competition`、`project`、`contribution` 分别填写年份、赛事全称、获奖项目和个人贡献，留空的字段会隐藏。
 - 证书图片放进 `site/assets/p4/certificates/`，把 `certificate` 填为类似 `/assets/p4/certificates/aic.jpg` 的路径，访客可点「查看证书」打开原图。
 - `projects` 按数组顺序自动编号。用真实项目替换示例时，删除该条的 `placeholder: true`。用 `name`、`description`、`contribution` 填写项目名、简介与个人贡献，技术栈 `technologies` 使用字符串数组。
 - `githubUrl` 和 `demoUrl` 分别填写仓库、演示的完整网址。两项单独控制「查看 GitHub」「在线演示」的显示。

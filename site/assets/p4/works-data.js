@@ -3,11 +3,8 @@
 export const awards = [
   {
     title: 'AIC 省级二等奖',
-    year: '', competition: '', project: '', contribution: '', certificate: ''
-  },
-  {
-    title: 'AIC 优秀奖',
-    year: '', competition: '', project: '', contribution: '', certificate: ''
+    project: '面向中医教学与科研的知识检索与辨证训练工具',
+    year: '', competition: '', contribution: '', certificate: ''
   }
 ];
 

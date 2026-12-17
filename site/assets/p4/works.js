@@ -1,4 +1,5 @@
 import { awards, projects } from './works-data.js';
+import { setupIntro } from './intro.js';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -26,19 +27,23 @@ function addLink(parent, text, href) {
   parent.append(link);
 }
 
-function awardRecord(award, index) {
+function awardRecord(award) {
   const record = element('article', 'honour');
-  const illustration = element('img');
-  illustration.alt = '';
-  illustration.src = index === 0 ? '/assets/p4/trophy.svg' : '/assets/p4/medal.svg';
-  const text = element('div');
-  text.append(element('h2', '', award.title));
-  addFields(text, [
+  record.append(element('h2', '', award.title));
+  if (award.project?.trim()) {
+    const title = element('p', 'winning-work', award.project);
+    // Keep words together when a long Chinese title wraps on a phone.
+    if (Intl.Segmenter) {
+      const words = new Intl.Segmenter('zh', {granularity:'word'}).segment(award.project);
+      title.replaceChildren(...Array.from(words, word => element('span', '', word.segment)));
+    }
+    record.append(title);
+  }
+  addFields(record, [
     ['年份', award.year], ['赛事全称', award.competition],
-    ['获奖项目', award.project], ['我的贡献', award.contribution]
+    ['我的贡献', award.contribution]
   ]);
-  addLink(text, '查看证书', award.certificate);
-  record.append(illustration, text);
+  addLink(record, '查看证书', award.certificate);
   return record;
 }
 
@@ -79,6 +84,7 @@ function renderProject(panel, project, index) {
 
 export function setupWorks(motion) {
   const page = document.querySelector('.works');
+  const intro = setupIntro(page, motion);
   const compact = matchMedia('(max-width: 800px)');
   const tuner = page.querySelector('.tuner');
   const channels = page.querySelector('.channels');
@@ -187,8 +193,9 @@ export function setupWorks(motion) {
     if (selected >= 0) renderProject(screen, projects[selected], selected);
   });
 
-  return visible => {
+  return (visible, fromHistory) => {
     stopScan();
+    intro.stop();
     page.hidden = !visible;
     if (!visible) return;
     if (!initialized) {
@@ -198,6 +205,7 @@ export function setupWorks(motion) {
       initialized = true;
     }
     page.scrollTop = 0;
+    if (!fromHistory) intro.play();
     if (!buttons.length) return;
     selected = compact.matches ? -1 : 0;
     layout();

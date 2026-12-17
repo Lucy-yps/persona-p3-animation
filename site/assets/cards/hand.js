@@ -69,7 +69,7 @@ export function setupHand({ motion, prepare, render }) {
       // Back/forward changes the URL before the browser captures the old view.
       // A tap during that capture must not leave the hand on the previous URL.
       const route = location.pathname.slice(1);
-      if (document.documentElement.dataset.scene !== route) render(prepare(route));
+      if (document.documentElement.dataset.scene !== route) render(prepare(route), true);
     }
     queued = null;
     if (!flight) return;
@@ -164,7 +164,11 @@ export function setupHand({ motion, prepare, render }) {
   window.addEventListener('popstate', () => {
     reset();
     const media = prepare(location.pathname.slice(1));
-    crossfade(() => render(media));
+    crossfade(() => render(media, true));
   });
-  motion.addEventListener('change', reset);
+  motion.addEventListener('change', () => {
+    const pending = queued || (flight && !flight.covered && flight.link);
+    reset();
+    if (pending) select(pending);
+  });
 }

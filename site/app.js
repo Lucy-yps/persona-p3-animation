@@ -229,14 +229,14 @@ function setClippings(paragraph, { body, redLetters = [] }) {
   }
 }
 
-function render(prepared) {
+function render(prepared, fromHistory = false) {
   current = location.pathname.slice(1);
   const scene = scenes[current];
   root.dataset.scene = current;
   showInterests(current === 'p3');
-  showWorks(current === 'p4');
+  showWorks(current === 'p4', fromHistory);
   updateCalendar();
-  document.title = current === 'p4' ? '作品频道' : current.toUpperCase() + ' · ' + scene.character;
+  document.title = current === 'p4' ? 'MY WORKS' : current.toUpperCase() + ' · ' + scene.character;
   for (const link of document.querySelectorAll('nav a')) {
     if (link.pathname === location.pathname) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');

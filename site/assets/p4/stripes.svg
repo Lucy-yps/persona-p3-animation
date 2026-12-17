@@ -1,16 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
   <defs>
-    <path id="track" d="M-120 420C110 675-130 918 371 881S1063 990 1420 790Q1540 720 1544 608"/>
-    <path id="top" d="M830-120C1256-9 1440-122 1429 169S1544 456 1740 524"/>
+    <g id="beam">
+      <path fill="#fff" d="M0 0L1060 -126V130Z"/>
+      <path fill="#ed2d11" d="M0 0L1060 -121V-108Z"/>
+      <path fill="#83af00" d="M0 0L1060 -96V-89Z"/>
+      <path fill="#d1ef00" d="M0 0L1060 -89V-68Z"/>
+      <path fill="#fff64d" d="M0 0L1060 -65V-31Z"/>
+      <path fill="#ffbf00" d="M0 0L1060 -31V-9Z"/>
+      <path fill="#ff7600" d="M0 0L1060 -9V4Z"/>
+      <path fill="#fff32a" d="M0 0L1060 4V24Z"/>
+      <path fill="#07ae57" d="M0 0L1060 24V31Z"/>
+      <path fill="#ff7400" d="M0 0L1060 47V54Z"/>
+      <path fill="#ffe300" d="M0 0L1060 54V68Z"/>
+      <path fill="#55edfb" d="M0 0L1060 76V94Z"/>
+      <path fill="#cbff00" d="M0 0L1060 94V114Z"/>
+      <path fill="#5c9700" d="M0 0L1060 114V123Z"/>
+    </g>
+    <path id="spark" d="M0 -40C3 -6 5 -3 40 0C5 3 3 6 0 40C-3 6 -5 3 -40 0C-5 -3 -3 -6 0 -40Z" fill="white"/>
   </defs>
-  <use href="#top" stroke="#ffed74" stroke-width="166"/>
-  <use href="#top" stroke="#ffaf12" stroke-width="137"/>
-  <use href="#top" stroke="#ff7a19" stroke-width="78"/>
-  <use href="#top" stroke="#ffdc18" stroke-width="49"/>
-  <use href="#track" stroke="#ffed74" stroke-width="189"/>
-  <use href="#track" stroke="#ffab13" stroke-width="155"/>
-  <use href="#track" stroke="#ff6d1a" stroke-width="98"/>
-  <use href="#track" stroke="#29262a" stroke-width="48"/>
-  <use href="#track" stroke="#fff3cb" stroke-width="20"/>
-  <path d="M-60 94q283 1 440-163M800 979q590 25 705-298" stroke="#fffad3" stroke-opacity=".46" stroke-width="5"/>
+  <use href="#beam" transform="translate(360 189) rotate(201) scale(.72 1.7)"/>
+  <use href="#beam" transform="translate(1050 182) rotate(-21) scale(.65 1.1)"/>
+  <use href="#beam" transform="translate(1140 574) rotate(20) scale(.84 2.65)"/>
+  <use href="#beam" transform="translate(1008 662) rotate(166) scale(1.2 1.04)"/>
+  <use href="#spark" transform="translate(96 194) scale(.89)"/>
+  <use href="#spark" transform="translate(67 222) scale(.34)" stroke="#ee5622"/>
+  <use href="#spark" transform="translate(496 71) scale(.65)" stroke="#ff9526"/>
+  <use href="#spark" transform="translate(1271 186) scale(.63)"/>
+  <use href="#spark" transform="translate(1320 233) scale(1.27)" stroke="#fc5932"/>
+  <use href="#spark" transform="translate(1347 353) scale(.41)"/>
+  <use href="#spark" transform="translate(501 732) scale(.68)"/>
+  <use href="#spark" transform="translate(961 799) scale(.93)"/>
+  <use href="#spark" transform="translate(1231 833) scale(.47)" stroke="#0098ef"/>
+  <use href="#spark" transform="translate(106 705) scale(1.2)" stroke="#ffad15"/>
+  <use href="#spark" transform="translate(469 801) scale(1.1)"/>
 </svg>
