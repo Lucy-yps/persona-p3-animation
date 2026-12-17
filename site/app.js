@@ -240,7 +240,12 @@ function render(prepared, fromHistory = false) {
   showInterests(current === 'p3');
   showWorks(current === 'p4', fromHistory);
   updateCalendar();
-  document.title = current === 'p4' ? 'MY WORKS' : current.toUpperCase() + ' · ' + scene.character;
+  const tabTitles = {
+  p3: '我的爱好',
+  p4: '我的作品',
+  p5: '我的理念'
+};
+document.title = tabTitles[current];
   for (const link of document.querySelectorAll('nav a')) {
     if (link.pathname === location.pathname) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
